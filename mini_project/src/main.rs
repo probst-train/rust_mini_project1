@@ -2,10 +2,14 @@
 use std::path::Path;
 // use std::path::PathBuf; usefull for .join() paths
 
+//crates
 mod file_explorer;
-use crate::file_explorer::*;
+mod parser;
+mod file_writer;
 
-mod parse;
+//import for use
+use file_explorer::file_explorer::*;
+
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let folder = match get_folder_from_parameter() {

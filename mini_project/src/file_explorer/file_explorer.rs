@@ -4,7 +4,7 @@ use std::io;
 use std::io::ErrorKind;
 use std::path::Path;
 
-use super::parse::*;
+use crate::parser::parse::*;
 
 /// Function gets the folder path from the first cli argument.
 ///
