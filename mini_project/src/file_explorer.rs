@@ -1,43 +1,55 @@
+use std::env;
 use std::fs;
 use std::io;
-use std::env;
-use std::io::Error;
 use std::io::ErrorKind;
 use std::path::Path;
 
 use super::parse::*;
 
-pub fn get_folder_from_parameter() -> Result<String,std::io::Error> {
+/// Function gets the folder path from the first cli argument.
+///
+/// Usage: cargo run -- /folder/path/"
+///
+pub fn get_folder_from_parameter() -> Result<String, std::io::Error> {
     // let exe_path = env::current_dir()?;
     // let full_path = exe_path.join(folder);
-    // println!("The current exec path is {:#?}", full_path); 
+    // println!("The current exec path is {:#?}", full_path);
     let args: Vec<String> = env::args().collect();
 
     //let args.get(1); //.expect("This file should be used as in the following example cargo run -- /folder/path/")
-    
+
     match args.get(1) {
         Some(folder) => Ok(folder.clone()),
         None => Err(std::io::Error::new(
             std::io::ErrorKind::InvalidInput,
-            "Usage: cargo run -- <folder>",)),
+            "Usage: cargo run -- <folder>",
+        )),
     }
-    
 }
 
+/// Recursive function to explore all the .crab files inside the desired folder and subfolders
+///
+/// Result is a vec with the path of each identified file.
+///
+/// Errors: it returns an error if the path can't be read or if file contaisn an invalid character
+///
 pub fn visit_folder(dir: &Path, container: &mut Vec<String>) -> io::Result<Vec<String>> {
     // let entries = fs::read_dir(dir)?
-    for entry in fs::read_dir(dir)? {
+    for entry in fs::read_dir(dir)
+        .map_err(|e| io::Error::new(e.kind(), format!("cannot read {:?}: {}", dir, e)))?
+    {
         let path = entry?.path();
         let test_dir = path.is_dir();
         if test_dir {
-            let _ = visit_folder(&path, container); //I have an unused result that needs to be 
-            println!("I found a folder {:?}", path);
+            //println!("I found a folder {:?}", path);
+            if let Err(err) = visit_folder(&path, container) {
+                eprintln!("Skipping {:?}: {}", path, err);
+            } //I have an unused result that needs to be 
         } else {
-            let found_file = path
-                .into_os_string()
-                .into_string()
-                .map_err(|_os| Error::from(ErrorKind::UnexpectedEof))?;
-            println!("This is a file {:?}", found_file);
+            let found_file = path.into_os_string().into_string().map_err(|os| {
+                io::Error::new(ErrorKind::InvalidData, format!("non-UTF-8 path: {:?}", os))
+            })?;
+            //println!("This is a file {:?}", found_file);
 
             container.push(found_file);
         }
@@ -45,26 +57,42 @@ pub fn visit_folder(dir: &Path, container: &mut Vec<String>) -> io::Result<Vec<S
     Ok(container
         .clone()
         .into_iter()
-        .filter(|x| x.contains(".crab"))
+        .filter(|x| x.contains(".crab")) //Does the .crab.bak file is an incorrect file?
         .collect()) //Here I can't iterate through a mut vector so I clone the result to filter the vector
 }
 
-pub fn check_files(filepath: &String) {
+/// Checks that the desired file contains a valid CRAB 1 and END EXPORT instructions
+/// Errors: Returns InvalidData if the validity words are not correct
+pub fn check_files(filepath: &String) -> io::Result<()> {
     let lines = fs::read_to_string(Path::new(filepath));
-    //println!("File {} contains {:#?}", filepath, lines);
     match lines {
         Ok(value) => {
             if value.contains("CRAB 1") && value.contains("END EXPORT") {
                 println!("The validity is correct");
                 parse_string_content(value);
+                Ok(())
             } else {
-                eprintln!("The file does not contain a valid CRAB 1 file validity")
+                eprintln!("The file does not contain a valid CRAB 1 file validity");
+                Err(io::Error::new(
+                    ErrorKind::InvalidData,
+                    format!(
+                        "The file does not contain a valid CRAB 1 file validity: {:?}",
+                        value
+                    ),
+                ))
             }
         }
-        Err(_err) => {}
+        Err(err) => Err(io::Error::new(
+            err.kind(),
+            format!("cannot read {:?}", filepath),
+        )),
     }
 }
 
+
+/// Splits all the records inside the .crab file extracting only the String that needs to be read
+/// 
+/// Records are found by pairing the BEGIN DEVICE and END DEVICE words inside the file, if a record does not start properly that input is ignored
 pub fn parse_string_content(content: String) {
     let start_index = 0;
     let occurrences_begin: Vec<usize> = content
@@ -93,5 +121,45 @@ pub fn parse_string_content(content: String) {
         println!("The begin vector contains more ocurrences"); //We need to check if the extra BEGIN is at the begginign or at the end
     } else {
         println!("The end vector contains more ocurrences"); //We need to check if the extra END is at the begginign or at the end
+    }
+}
+
+#[cfg(test)]
+mod tests {
+
+    use super::*;
+
+    #[test]
+    fn test_recursive_folder() {
+        //Assume the /export folder is one folder outside this package
+        let my_path = concat!(env!("CARGO_MANIFEST_DIR"), "/../export/recovered/"); //CARGO_MANIFEST_DIR points to the directory containing the Cargo.toml 
+        let mut paths: Vec<String> = Vec::new();
+
+        let files = visit_folder(Path::new(my_path), &mut paths)
+            .expect("This expect allows me to bypass the Result format");
+
+        let expected = vec![
+            format!("{my_path}batch-03.crab"),
+            format!("{my_path}session.crab"),
+            format!("{my_path}batch-04.crab"),
+        ];
+
+        assert_eq!(files, expected);
+    }
+
+    #[test]
+    fn test_check_validity_invalid() {
+        let validation = check_files(&String::from(
+            "/Users/eduardo/Capgemini/Brigths/mini-project/rust_mini_project1/export/recovered/batch-03.crab",
+        ));
+        assert!(!validation.is_ok());
+    }
+
+    #[test]
+    fn test_check_validity_valid() {
+        let validation = check_files(&String::from(
+            "/Users/eduardo/Capgemini/Brigths/mini-project/rust_mini_project1/export/air/inventory-revised.crab",
+        ));
+        assert!(validation.is_ok());
     }
 }

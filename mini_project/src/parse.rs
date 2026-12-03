@@ -39,7 +39,7 @@ pub fn extract_records(record: &str) {
     for each in record.split("\n") {
         //cleaprintln!("line: {:#?}", each);
         if each.contains("BEGIN DEVICE") {
-            let device_id = each.to_string().split_off(12);
+            let _device_id = each.to_string().split_off(12);
             //println!("device_id = {:#?}", device_id);
         } else if each.contains("COMMON") {
             common_flag = true;
@@ -50,9 +50,9 @@ pub fn extract_records(record: &str) {
         } else {
             if common_flag {
                 //println!("The splitted line is {:#?}",each.split("="));
-            } 
-            else if drone_flag {} 
-            else if rover_flag {}
+            } else if drone_flag {
+            } else if rover_flag {
+            }
         }
     }
 

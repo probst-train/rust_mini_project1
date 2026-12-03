@@ -1,5 +1,4 @@
 // use std::io::ErrorKind;
-use std::env;
 use std::path::Path;
 // use std::path::PathBuf; usefull for .join() paths
 
@@ -8,9 +7,7 @@ use crate::file_explorer::*;
 
 mod parse;
 
-
 fn main() -> Result<(), Box<dyn std::error::Error>> {
-
     let folder = match get_folder_from_parameter() {
         Ok(folder) => folder,
         Err(err) => {
@@ -22,15 +19,19 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let mut paths: Vec<String> = Vec::new();
     let res = visit_folder(Path::new(&folder), &mut paths);
 
-    println!("Files are: {:#?}",res);
+    println!("Files are: {:#?}", res);
 
     match res {
         Ok(value) => {
             for file in value {
-                check_files(&file);
+                if let Err(err) = check_files(&file) {
+                    eprintln!("Skipping {file}: {err}");
+                }
             }
-        },
-        Err(e) => {eprintln!("There was an issue with the folder {folder} , {}",e)},
+        }
+        Err(e) => {
+            eprintln!("There was an issue with the folder {folder} , {}", e)
+        }
     }
 
     /*ToDo - Eduardo - Completed
