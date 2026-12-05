@@ -5,7 +5,7 @@ use std::path::Path;
 //crates
 mod file_explorer;
 mod parser;
-mod file_writer;
+mod tsv;
 
 //import for use
 use file_explorer::file_explorer::*;
