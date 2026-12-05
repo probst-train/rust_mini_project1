@@ -6,6 +6,7 @@ use std::path::Path;
 mod file_explorer;
 mod parser;
 mod tsv;
+mod data_structure;
 
 //import for use
 use file_explorer::file_explorer::*;
