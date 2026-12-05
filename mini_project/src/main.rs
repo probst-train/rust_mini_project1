@@ -3,14 +3,13 @@ use std::path::Path;
 // use std::path::PathBuf; usefull for .join() paths
 
 //crates
+mod data_structure;
 mod file_explorer;
 mod parser;
 mod tsv;
-mod data_structure;
 
 //import for use
 use file_explorer::file_explorer::*;
-
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let folder = match get_folder_from_parameter() {

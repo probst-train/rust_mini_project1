@@ -1,8 +1,9 @@
 use crate::data_structure::device_status;
 
+#[derive(Debug, PartialEq)]
 pub struct Common {
-    name: String,
-    manufacturer: String,
-    serial_number: String,
-    status: device_status::Status,
+    pub name: String,
+    pub manufacturer: String,
+    pub serial_number: String,
+    pub status: device_status::Status,
 }
