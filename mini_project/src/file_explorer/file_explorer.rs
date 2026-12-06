@@ -89,9 +89,8 @@ pub fn check_files(filepath: &String) -> io::Result<()> {
     }
 }
 
-
 /// Splits all the records inside the .crab file extracting only the String that needs to be read
-/// 
+///
 /// Records are found by pairing the BEGIN DEVICE and END DEVICE words inside the file, if a record does not start properly that input is ignored
 pub fn parse_string_content(content: String) {
     let start_index = 0;
