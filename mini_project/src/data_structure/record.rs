@@ -1,11 +1,14 @@
-use crate::data_structure::{drone, common::Common, rover};
+use crate::data_structure::{common::Common, drone, rover};
 
-pub enum device_type {
+#[derive(Debug, PartialEq)]
+pub enum DeviceType {
     Drone(drone::Drone),
     Rover(rover::Rover),
 }
+
+#[derive(Debug, PartialEq)]
 pub struct Record {
-    id: String,
-    common: Common,
-    device: device_type,
+    pub id: String,
+    pub common: Common,
+    pub device: DeviceType,
 }
