@@ -21,6 +21,10 @@ fn main() -> ExitCode {
     // For collecting errors at runtime. Errors only known at runtime, not compile time -> dyn AND errors can be of different type and size -> Box
     let mut errors: Vec<Box<dyn Error>> = Vec::new();
 
+    /*ToDo - Eduardo - Completed
+    - Read path from cli arguments
+    - Handle Error Cases
+    */
     let folder = match get_folder_from_parameter() {
         Ok(folder) => folder,
         Err(err) => {
@@ -29,11 +33,22 @@ fn main() -> ExitCode {
         }
     };
 
+    /* ToDo - Eduardo
+    - Read folder directory recursively
+    - Handle Error Cases
+    - Check for Correct files .crab files)
+    */
     let mut paths: Vec<String> = Vec::new();
     let res = visit_folder(Path::new(&folder), &mut paths);
 
     println!("Files are: {:#?}", res);
 
+    /* ToDo - Eduardo
+    - Read .crab files
+    - Handle Error Cases
+    - Check for Validiy (Starts with CRAB 1 and end with END EXPORT))
+    - Check for non-utf8 chars (Makes file invalid)
+    */
     match res {
         Ok(value) => {
             for file in value {
@@ -46,24 +61,6 @@ fn main() -> ExitCode {
             eprintln!("There was an issue with the folder {folder} , {}", e)
         }
     }
-
-    /*ToDo - Eduardo - Completed
-    - Read path from cli arguments
-    - Handle Error Cases
-    */
-
-    /* ToDo - Eduardo
-    - Read folder directory recursively
-    - Handle Error Cases
-    - Check for Correct files .crab files)
-    */
-
-    /* ToDo - Eduardo
-    - Read .crab files
-    - Handle Error Cases
-    - Check for Validiy (Starts with CRAB 1 and end with END EXPORT))
-    - Check for non-utf8 chars (Makes file invalid)
-    */
 
     /* ToDo - Hendrik
     - Extract a valid file
