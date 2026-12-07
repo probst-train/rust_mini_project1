@@ -1,5 +1,5 @@
 //use regex::Regex; Allowed to use regex? It's not standard
-#[derive(Debug)]
+#[derive(Debug, PartialEq)]
 pub enum Status {
     Available = 1,
     Maintenance = 2,
@@ -18,15 +18,20 @@ impl Status{
     }
 }
 
-#[derive(Debug)]
-pub struct Record {
-    id: String,
-    common: Common,
-    rover: Rover,
-    drone: Drone,
+#[derive(Debug, PartialEq)]
+pub enum DeviceType {
+    Drone(Drone),
+    Rover(Rover),
 }
 
-#[derive(Debug)]
+#[derive(Debug, PartialEq)]
+pub struct Record {
+    pub id: String,
+    pub common: Common,
+    pub device: DeviceType,
+}
+
+#[derive(Debug, PartialEq)]
 pub struct Common { //Reihenfolge der Einträge relevant?
     name: Option<String>,
     manufacturer: Option<String>,
@@ -88,7 +93,7 @@ impl Common {
     // a check valid (all fields?)
 }
 
-#[derive(Debug)]
+#[derive(Debug, PartialEq)]
 pub struct Drone {
     model: Option<String>,
     battery_capacity_mah: Option<u32>,
@@ -114,7 +119,7 @@ impl Drone {
     // a check valid (all fields?)
 }
 
-#[derive(Debug)]
+#[derive(Debug, PartialEq)]
 pub struct Rover {
      drive_type: Option<String>,
      mileage_km: Option<u32>,
@@ -131,7 +136,7 @@ pub struct Rover {
     }
     fn fill(&mut self, input: &str) {
         match input {
-            input if input.contains("drive_type") => self.drive_type = get_entry_data_str(input), //cut start of
+            input if input.contains("drive_type") => self.drive_type = get_entry_data_str(input),
             input if input.contains("mileage_km") => self.mileage_km = get_entry_data_int(input),
             input if input.contains("operating_hours") => self.operating_hours = get_entry_data_int(input),
             _ => (),
@@ -140,25 +145,24 @@ pub struct Rover {
     // a check valid (all fields?)
 }
 
-pub fn extract_records(record: &str) {
+pub fn extract_records(record: &str) -> Result<Record, String> {
     let mut common_flag: bool = false;
     let mut drone_flag: bool = false;
     let mut rover_flag: bool = false;
-    //let mut record_device: Record;
 
     let mut common: Common = Common::new();
     let mut drone: Drone = Drone::new();
     let mut rover: Rover = Rover::new();
-    
-
+    let mut device_id: String = "".to_string();
 
     for each in record.split("\n") {
-        println!("line: {:#?}", each);
+        println!("line: {:#?}", each);   
         if each.contains("BEGIN DEVICE") { //DEVICE has to be opional?
             //Begin Flag? Kann bei End device gechekt werden, wolls schon true, alle Daten resetten und Fehler werfen
             // check for END flag as well? Split into records list? 
                 // go over list for parsing
-            let device_id = each.to_string().split_off(12);
+            device_id = each.to_string().split_off(12);
+            device_id = get_entry_data_str(&device_id).unwrap();
             println!("device_id = {:#?}", device_id);
         } else if each.contains("COMMON") { //use regex match here, only allow for additional whitespaces
             common_flag = true;
@@ -192,13 +196,25 @@ pub fn extract_records(record: &str) {
     println!("{:#?}", common);
     println!("{:#?}", rover);
     println!("{:#?}", drone);
-    // println!("the record is contained here with the following data: {:#?}",record.split("\n"));
+    
+    let device: DeviceType;
+
+    if rover_flag {
+        device = DeviceType::Rover(rover);
+    } else if drone_flag {
+        device = DeviceType::Drone(drone);
+    } else {
+        return Err("did not find Drone or Rover, abort parsing".to_string());
+    }
+    let record: Record = Record { id: device_id, common, device };
+    println!("parsed record is: {:?}", record);
+    return Ok(record);
 
 }
 
 #[test]
 fn working_record_drone() {
-    extract_records(r#"BEGIN DEVICE "dr-001"
+    assert_eq!(extract_records(r#"BEGIN DEVICE "dr-001"
   COMMON
     name = "Northwind"
     manufacturer = "FERROS Demo"
@@ -208,12 +224,25 @@ fn working_record_drone() {
     model = "Surveyor"
     battery_capacity_mah = 6000
     flight_hours = 42.5
-END DEVICE"#);
+END DEVICE"#).unwrap(),
+        Record { 
+            id: "dr-001".to_string(), 
+            common: Common { 
+                name: Some("Northwind".to_string()), 
+                manufacturer: Some("FERROS Demo".to_string()), 
+                serial_number: Some("D-1001".to_string()), 
+                status: Some(Status::Available) },
+            device: DeviceType::Drone(
+                Drone { 
+                    model: Some("Surveyor".to_string()), 
+                    battery_capacity_mah: Some(6000), 
+                    flight_hours: None }) 
+        });
 }
 
 #[test]
 fn working_record_rover() {
-    extract_records(r#"BEGIN DEVICE "rv-001"
+    assert_eq!(extract_records(r#"BEGIN DEVICE "rv-001"
   COMMON
     name = "Pebble"
     manufacturer = "FERROS Demo"
@@ -223,6 +252,19 @@ fn working_record_rover() {
     drive_type = "tracks"
     mileage_km = 128
     operating_hours = 64
-END DEVICE"#);
+END DEVICE"#).unwrap(),
+    Record { 
+        id: "rv-001".to_string(), 
+        common: Common { 
+            name: Some("Pebble".to_string()), 
+            manufacturer: Some("FERROS Demo".to_string()), 
+            serial_number: Some("G-2001".to_string()), 
+            status: Some(Status::Maintenance) }, 
+        device: DeviceType::Rover(
+            Rover { 
+                drive_type: Some("tracks".to_string()), 
+                mileage_km: Some(128), 
+                operating_hours: Some(64) }) }
+);
 }
 
