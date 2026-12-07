@@ -24,77 +24,77 @@ mod tests {
     fn remove_duplicate_duplicates_same_id() {
         let mut test_vec = vec![
             record::Record {
-                id: String::from("dr-001"),
-                common: common::Common {
-                    name: String::from("Northwind"),
-                    manufacturer: String::from("FERROS Demo"),
-                    serial_number: String::from("D-1001"),
-                    status: device_status::Status::Available,
-                },
-                device: record::DeviceType::Drone(drone::Drone {
-                    model: String::from("Surveyor"),
-                    battery_capacity_mah: 6000,
-                    flight_hours: 42.5,
+                id: Some(String::from("dr-001")),
+                common: Some(common::Common {
+                    name: Some(String::from("Northwind")),
+                    manufacturer: Some(String::from("FERROS Demo")),
+                    serial_number: Some(String::from("D-1001")),
+                    status: Some(device_status::Status::Available),
                 }),
+                device: Some(record::DeviceType::Drone(drone::Drone {
+                    model: Some(String::from("Surveyor")),
+                    battery_capacity_mah: Some(6000),
+                    flight_hours: Some(42.5),
+                })),
             },
             record::Record {
-                id: String::from("rv-001"),
-                common: common::Common {
-                    name: String::from("Pebble"),
-                    manufacturer: String::from("FERROS Demo"),
-                    serial_number: String::from("G-2001"),
-                    status: crate::data_structure::device_status::Status::Maintenance,
-                },
-                device: record::DeviceType::Rover(rover::Rover {
-                    drive_type: String::from("tracks"),
-                    mileage_km: 128,
-                    operating_hours: 64,
+                id: Some(String::from("rv-001")),
+                common: Some(common::Common {
+                    name: Some(String::from("Pebble")),
+                    manufacturer: Some(String::from("FERROS Demo")),
+                    serial_number: Some(String::from("G-2001")),
+                    status: Some(crate::data_structure::device_status::Status::Maintenance),
                 }),
+                device: Some(record::DeviceType::Rover(rover::Rover {
+                    drive_type: Some(String::from("tracks")),
+                    mileage_km: Some(128),
+                    operating_hours: Some(64),
+                })),
             },
             record::Record {
-                id: String::from("dr-001"),
-                common: common::Common {
-                    name: String::from("Northwind"),
-                    manufacturer: String::from("FERROS Demo"),
-                    serial_number: String::from("D-1001"),
-                    status: crate::data_structure::device_status::Status::Available,
-                },
-                device: record::DeviceType::Drone(drone::Drone {
-                    model: String::from("Surveyor"),
-                    battery_capacity_mah: 6000,
-                    flight_hours: 42.5,
+                id: Some(String::from("dr-001")),
+                common: Some(common::Common {
+                    name: Some(String::from("Northwind")),
+                    manufacturer: Some(String::from("FERROS Demo")),
+                    serial_number: Some(String::from("D-1001")),
+                    status: Some(crate::data_structure::device_status::Status::Available),
                 }),
+                device: Some(record::DeviceType::Drone(drone::Drone {
+                    model: Some(String::from("Surveyor")),
+                    battery_capacity_mah: Some(6000),
+                    flight_hours: Some(42.5),
+                })),
             },
         ];
 
         let expected_output = vec![
             record::Record {
-                id: String::from("dr-001"),
-                common: common::Common {
-                    name: String::from("Northwind"),
-                    manufacturer: String::from("FERROS Demo"),
-                    serial_number: String::from("D-1001"),
-                    status: crate::data_structure::device_status::Status::Available,
-                },
-                device: record::DeviceType::Drone(drone::Drone {
-                    model: String::from("Surveyor"),
-                    battery_capacity_mah: 6000,
-                    flight_hours: 42.5,
+                id: Some(String::from("dr-001")),
+                common: Some(common::Common {
+                    name: Some(String::from("Northwind")),
+                    manufacturer: Some(String::from("FERROS Demo")),
+                    serial_number: Some(String::from("D-1001")),
+                    status: Some(crate::data_structure::device_status::Status::Available),
                 }),
+                device: Some(record::DeviceType::Drone(drone::Drone {
+                    model: Some(String::from("Surveyor")),
+                    battery_capacity_mah: Some(6000),
+                    flight_hours: Some(42.5),
+                })),
             },
             record::Record {
-                id: String::from("rv-001"),
-                common: common::Common {
-                    name: String::from("Pebble"),
-                    manufacturer: String::from("FERROS Demo"),
-                    serial_number: String::from("G-2001"),
-                    status: crate::data_structure::device_status::Status::Maintenance,
-                },
-                device: record::DeviceType::Rover(rover::Rover {
-                    drive_type: String::from("tracks"),
-                    mileage_km: 128,
-                    operating_hours: 64,
+                id: Some(String::from("rv-001")),
+                common: Some(common::Common {
+                    name: Some(String::from("Pebble")),
+                    manufacturer: Some(String::from("FERROS Demo")),
+                    serial_number: Some(String::from("G-2001")),
+                    status: Some(crate::data_structure::device_status::Status::Maintenance),
                 }),
+                device: Some(record::DeviceType::Rover(rover::Rover {
+                    drive_type: Some(String::from("tracks")),
+                    mileage_km: Some(128),
+                    operating_hours: Some(64),
+                })),
             },
         ];
 
@@ -106,63 +106,63 @@ mod tests {
     fn remove_duplicate_no_duplicate() {
         let mut test_vec = vec![
             record::Record {
-                id: String::from("dr-001"),
-                common: common::Common {
-                    name: String::from("Northwind"),
-                    manufacturer: String::from("FERROS Demo"),
-                    serial_number: String::from("D-1001"),
-                    status: crate::data_structure::device_status::Status::Available,
-                },
-                device: record::DeviceType::Drone(drone::Drone {
-                    model: String::from("Surveyor"),
-                    battery_capacity_mah: 6000,
-                    flight_hours: 42.5,
+                id: Some(String::from("dr-001")),
+                common: Some(common::Common {
+                    name: Some(String::from("Northwind")),
+                    manufacturer: Some(String::from("FERROS Demo")),
+                    serial_number: Some(String::from("D-1001")),
+                    status: Some(crate::data_structure::device_status::Status::Available),
                 }),
+                device: Some(record::DeviceType::Drone(drone::Drone {
+                    model: Some(String::from("Surveyor")),
+                    battery_capacity_mah: Some(6000),
+                    flight_hours: Some(42.5),
+                })),
             },
             record::Record {
-                id: String::from("rv-001"),
-                common: common::Common {
-                    name: String::from("Pebble"),
-                    manufacturer: String::from("FERROS Demo"),
-                    serial_number: String::from("G-2001"),
-                    status: crate::data_structure::device_status::Status::Maintenance,
-                },
-                device: record::DeviceType::Rover(rover::Rover {
-                    drive_type: String::from("tracks"),
-                    mileage_km: 128,
-                    operating_hours: 64,
+                id: Some(String::from("rv-001")),
+                common: Some(common::Common {
+                    name: Some(String::from("Pebble")),
+                    manufacturer: Some(String::from("FERROS Demo")),
+                    serial_number: Some(String::from("G-2001")),
+                    status: Some(crate::data_structure::device_status::Status::Maintenance),
                 }),
+                device: Some(record::DeviceType::Rover(rover::Rover {
+                    drive_type: Some(String::from("tracks")),
+                    mileage_km: Some(128),
+                    operating_hours: Some(64),
+                })),
             },
         ];
 
         let expected_output = vec![
             record::Record {
-                id: String::from("dr-001"),
-                common: common::Common {
-                    name: String::from("Northwind"),
-                    manufacturer: String::from("FERROS Demo"),
-                    serial_number: String::from("D-1001"),
-                    status: crate::data_structure::device_status::Status::Available,
-                },
-                device: record::DeviceType::Drone(drone::Drone {
-                    model: String::from("Surveyor"),
-                    battery_capacity_mah: 6000,
-                    flight_hours: 42.5,
+                id: Some(String::from("dr-001")),
+                common: Some(common::Common {
+                    name: Some(String::from("Northwind")),
+                    manufacturer: Some(String::from("FERROS Demo")),
+                    serial_number: Some(String::from("D-1001")),
+                    status: Some(crate::data_structure::device_status::Status::Available),
                 }),
+                device: Some(record::DeviceType::Drone(drone::Drone {
+                    model: Some(String::from("Surveyor")),
+                    battery_capacity_mah: Some(6000),
+                    flight_hours: Some(42.5),
+                })),
             },
             record::Record {
-                id: String::from("rv-001"),
-                common: common::Common {
-                    name: String::from("Pebble"),
-                    manufacturer: String::from("FERROS Demo"),
-                    serial_number: String::from("G-2001"),
-                    status: crate::data_structure::device_status::Status::Maintenance,
-                },
-                device: record::DeviceType::Rover(rover::Rover {
-                    drive_type: String::from("tracks"),
-                    mileage_km: 128,
-                    operating_hours: 64,
+                id: Some(String::from("rv-001")),
+                common: Some(common::Common {
+                    name: Some(String::from("Pebble")),
+                    manufacturer: Some(String::from("FERROS Demo")),
+                    serial_number: Some(String::from("G-2001")),
+                    status: Some(crate::data_structure::device_status::Status::Maintenance),
                 }),
+                device: Some(record::DeviceType::Rover(rover::Rover {
+                    drive_type: Some(String::from("tracks")),
+                    mileage_km: Some(128),
+                    operating_hours: Some(64),
+                })),
             },
         ];
 
@@ -174,91 +174,91 @@ mod tests {
     fn remove_duplicate_dublicates_same_content_different_id() {
         let mut test_vec = vec![
             record::Record {
-                id: String::from("dr-001"),
-                common: common::Common {
-                    name: String::from("Northwind"),
-                    manufacturer: String::from("FERROS Demo"),
-                    serial_number: String::from("D-1001"),
-                    status: crate::data_structure::device_status::Status::Available,
-                },
-                device: record::DeviceType::Drone(drone::Drone {
-                    model: String::from("Surveyor"),
-                    battery_capacity_mah: 6000,
-                    flight_hours: 42.5,
+                id: Some(String::from("dr-001")),
+                common: Some(common::Common {
+                    name: Some(String::from("Northwind")),
+                    manufacturer: Some(String::from("FERROS Demo")),
+                    serial_number: Some(String::from("D-1001")),
+                    status: Some(crate::data_structure::device_status::Status::Available),
                 }),
+                device: Some(record::DeviceType::Drone(drone::Drone {
+                    model: Some(String::from("Surveyor")),
+                    battery_capacity_mah: Some(6000),
+                    flight_hours: Some(42.5),
+                })),
             },
             record::Record {
-                id: String::from("rv-001"),
-                common: common::Common {
-                    name: String::from("Pebble"),
-                    manufacturer: String::from("FERROS Demo"),
-                    serial_number: String::from("G-2001"),
-                    status: crate::data_structure::device_status::Status::Maintenance,
-                },
-                device: record::DeviceType::Rover(rover::Rover {
-                    drive_type: String::from("tracks"),
-                    mileage_km: 128,
-                    operating_hours: 64,
+                id: Some(String::from("rv-001")),
+                common: Some(common::Common {
+                    name: Some(String::from("Pebble")),
+                    manufacturer: Some(String::from("FERROS Demo")),
+                    serial_number: Some(String::from("G-2001")),
+                    status: Some(crate::data_structure::device_status::Status::Maintenance),
                 }),
+                device: Some(record::DeviceType::Rover(rover::Rover {
+                    drive_type: Some(String::from("tracks")),
+                    mileage_km: Some(128),
+                    operating_hours: Some(64),
+                })),
             },
             record::Record {
-                id: String::from("dr-002"),
-                common: common::Common {
-                    name: String::from("Northwind"),
-                    manufacturer: String::from("FERROS Demo"),
-                    serial_number: String::from("D-1001"),
-                    status: crate::data_structure::device_status::Status::Available,
-                },
-                device: record::DeviceType::Drone(drone::Drone {
-                    model: String::from("Surveyor"),
-                    battery_capacity_mah: 6000,
-                    flight_hours: 42.5,
+                id: Some(String::from("dr-002")),
+                common: Some(common::Common {
+                    name: Some(String::from("Northwind")),
+                    manufacturer: Some(String::from("FERROS Demo")),
+                    serial_number: Some(String::from("D-1001")),
+                    status: Some(crate::data_structure::device_status::Status::Available),
                 }),
+                device: Some(record::DeviceType::Drone(drone::Drone {
+                    model: Some(String::from("Surveyor")),
+                    battery_capacity_mah: Some(6000),
+                    flight_hours: Some(42.5),
+                })),
             },
         ];
 
         let expected_output = vec![
             record::Record {
-                id: String::from("dr-001"),
-                common: common::Common {
-                    name: String::from("Northwind"),
-                    manufacturer: String::from("FERROS Demo"),
-                    serial_number: String::from("D-1001"),
-                    status: crate::data_structure::device_status::Status::Available,
-                },
-                device: record::DeviceType::Drone(drone::Drone {
-                    model: String::from("Surveyor"),
-                    battery_capacity_mah: 6000,
-                    flight_hours: 42.5,
+                id: Some(String::from("dr-001")),
+                common: Some(common::Common {
+                    name: Some(String::from("Northwind")),
+                    manufacturer: Some(String::from("FERROS Demo")),
+                    serial_number: Some(String::from("D-1001")),
+                    status: Some(crate::data_structure::device_status::Status::Available),
                 }),
+                device: Some(record::DeviceType::Drone(drone::Drone {
+                    model: Some(String::from("Surveyor")),
+                    battery_capacity_mah: Some(6000),
+                    flight_hours: Some(42.5),
+                })),
             },
             record::Record {
-                id: String::from("dr-002"),
-                common: common::Common {
-                    name: String::from("Northwind"),
-                    manufacturer: String::from("FERROS Demo"),
-                    serial_number: String::from("D-1001"),
-                    status: crate::data_structure::device_status::Status::Available,
-                },
-                device: record::DeviceType::Drone(drone::Drone {
-                    model: String::from("Surveyor"),
-                    battery_capacity_mah: 6000,
-                    flight_hours: 42.5,
+                id: Some(String::from("dr-002")),
+                common: Some(common::Common {
+                    name: Some(String::from("Northwind")),
+                    manufacturer: Some(String::from("FERROS Demo")),
+                    serial_number: Some(String::from("D-1001")),
+                    status: Some(crate::data_structure::device_status::Status::Available),
                 }),
+                device: Some(record::DeviceType::Drone(drone::Drone {
+                    model: Some(String::from("Surveyor")),
+                    battery_capacity_mah: Some(6000),
+                    flight_hours: Some(42.5),
+                })),
             },
             record::Record {
-                id: String::from("rv-001"),
-                common: common::Common {
-                    name: String::from("Pebble"),
-                    manufacturer: String::from("FERROS Demo"),
-                    serial_number: String::from("G-2001"),
-                    status: crate::data_structure::device_status::Status::Maintenance,
-                },
-                device: record::DeviceType::Rover(rover::Rover {
-                    drive_type: String::from("tracks"),
-                    mileage_km: 128,
-                    operating_hours: 64,
+                id: Some(String::from("rv-001")),
+                common: Some(common::Common {
+                    name: Some(String::from("Pebble")),
+                    manufacturer: Some(String::from("FERROS Demo")),
+                    serial_number: Some(String::from("G-2001")),
+                    status: Some(crate::data_structure::device_status::Status::Maintenance),
                 }),
+                device: Some(record::DeviceType::Rover(rover::Rover {
+                    drive_type: Some(String::from("tracks")),
+                    mileage_km: Some(128),
+                    operating_hours: Some(64),
+                })),
             },
         ];
 
@@ -272,91 +272,91 @@ mod tests {
     fn remove_duplicate_two_duplicates_same_id() {
         let mut test_vec = vec![
             record::Record {
-                id: String::from("dr-001"),
-                common: common::Common {
-                    name: String::from("Northwind"),
-                    manufacturer: String::from("FERROS Demo"),
-                    serial_number: String::from("D-1001"),
-                    status: crate::data_structure::device_status::Status::Available,
-                },
-                device: record::DeviceType::Drone(drone::Drone {
-                    model: String::from("Surveyor"),
-                    battery_capacity_mah: 6000,
-                    flight_hours: 42.5,
+                id: Some(String::from("dr-001")),
+                common: Some(common::Common {
+                    name: Some(String::from("Northwind")),
+                    manufacturer: Some(String::from("FERROS Demo")),
+                    serial_number: Some(String::from("D-1001")),
+                    status: Some(crate::data_structure::device_status::Status::Available),
                 }),
+                device: Some(record::DeviceType::Drone(drone::Drone {
+                    model: Some(String::from("Surveyor")),
+                    battery_capacity_mah: Some(6000),
+                    flight_hours: Some(42.5),
+                })),
             },
             record::Record {
-                id: String::from("rv-001"),
-                common: common::Common {
-                    name: String::from("Pebble"),
-                    manufacturer: String::from("FERROS Demo"),
-                    serial_number: String::from("G-2001"),
-                    status: crate::data_structure::device_status::Status::Maintenance,
-                },
-                device: record::DeviceType::Rover(rover::Rover {
-                    drive_type: String::from("tracks"),
-                    mileage_km: 128,
-                    operating_hours: 64,
+                id: Some(String::from("rv-001")),
+                common: Some(common::Common {
+                    name: Some(String::from("Pebble")),
+                    manufacturer: Some(String::from("FERROS Demo")),
+                    serial_number: Some(String::from("G-2001")),
+                    status: Some(crate::data_structure::device_status::Status::Maintenance),
                 }),
+                device: Some(record::DeviceType::Rover(rover::Rover {
+                    drive_type: Some(String::from("tracks")),
+                    mileage_km: Some(128),
+                    operating_hours: Some(64),
+                })),
             },
             record::Record {
-                id: String::from("rv-001"),
-                common: common::Common {
-                    name: String::from("Pebble"),
-                    manufacturer: String::from("FERROS Demo"),
-                    serial_number: String::from("G-2001"),
-                    status: crate::data_structure::device_status::Status::Maintenance,
-                },
-                device: record::DeviceType::Rover(rover::Rover {
-                    drive_type: String::from("tracks"),
-                    mileage_km: 128,
-                    operating_hours: 64,
+                id: Some(String::from("rv-001")),
+                common: Some(common::Common {
+                    name: Some(String::from("Pebble")),
+                    manufacturer: Some(String::from("FERROS Demo")),
+                    serial_number: Some(String::from("G-2001")),
+                    status: Some(crate::data_structure::device_status::Status::Maintenance),
                 }),
+                device: Some(record::DeviceType::Rover(rover::Rover {
+                    drive_type: Some(String::from("tracks")),
+                    mileage_km: Some(128),
+                    operating_hours: Some(64),
+                })),
             },
             record::Record {
-                id: String::from("dr-001"),
-                common: common::Common {
-                    name: String::from("Northwind"),
-                    manufacturer: String::from("FERROS Demo"),
-                    serial_number: String::from("D-1001"),
-                    status: crate::data_structure::device_status::Status::Available,
-                },
-                device: record::DeviceType::Drone(drone::Drone {
-                    model: String::from("Surveyor"),
-                    battery_capacity_mah: 6000,
-                    flight_hours: 42.5,
+                id: Some(String::from("dr-001")),
+                common: Some(common::Common {
+                    name: Some(String::from("Northwind")),
+                    manufacturer: Some(String::from("FERROS Demo")),
+                    serial_number: Some(String::from("D-1001")),
+                    status: Some(crate::data_structure::device_status::Status::Available),
                 }),
+                device: Some(record::DeviceType::Drone(drone::Drone {
+                    model: Some(String::from("Surveyor")),
+                    battery_capacity_mah: Some(6000),
+                    flight_hours: Some(42.5),
+                })),
             },
         ];
 
         let expected_output = vec![
             record::Record {
-                id: String::from("dr-001"),
-                common: common::Common {
-                    name: String::from("Northwind"),
-                    manufacturer: String::from("FERROS Demo"),
-                    serial_number: String::from("D-1001"),
-                    status: crate::data_structure::device_status::Status::Available,
-                },
-                device: record::DeviceType::Drone(drone::Drone {
-                    model: String::from("Surveyor"),
-                    battery_capacity_mah: 6000,
-                    flight_hours: 42.5,
+                id: Some(String::from("dr-001")),
+                common: Some(common::Common {
+                    name: Some(String::from("Northwind")),
+                    manufacturer: Some(String::from("FERROS Demo")),
+                    serial_number: Some(String::from("D-1001")),
+                    status: Some(crate::data_structure::device_status::Status::Available),
                 }),
+                device: Some(record::DeviceType::Drone(drone::Drone {
+                    model: Some(String::from("Surveyor")),
+                    battery_capacity_mah: Some(6000),
+                    flight_hours: Some(42.5),
+                })),
             },
             record::Record {
-                id: String::from("rv-001"),
-                common: common::Common {
-                    name: String::from("Pebble"),
-                    manufacturer: String::from("FERROS Demo"),
-                    serial_number: String::from("G-2001"),
-                    status: crate::data_structure::device_status::Status::Maintenance,
-                },
-                device: record::DeviceType::Rover(rover::Rover {
-                    drive_type: String::from("tracks"),
-                    mileage_km: 128,
-                    operating_hours: 64,
+                id: Some(String::from("rv-001")),
+                common: Some(common::Common {
+                    name: Some(String::from("Pebble")),
+                    manufacturer: Some(String::from("FERROS Demo")),
+                    serial_number: Some(String::from("G-2001")),
+                    status: Some(crate::data_structure::device_status::Status::Maintenance),
                 }),
+                device: Some(record::DeviceType::Rover(rover::Rover {
+                    drive_type: Some(String::from("tracks")),
+                    mileage_km: Some(128),
+                    operating_hours: Some(64),
+                })),
             },
         ];
 
@@ -368,91 +368,91 @@ mod tests {
     fn remove_duplicate_three_duplicates_same_id() {
         let mut test_vec = vec![
             record::Record {
-                id: String::from("dr-001"),
-                common: common::Common {
-                    name: String::from("Northwind"),
-                    manufacturer: String::from("FERROS Demo"),
-                    serial_number: String::from("D-1001"),
-                    status: crate::data_structure::device_status::Status::Available,
-                },
-                device: record::DeviceType::Drone(drone::Drone {
-                    model: String::from("Surveyor"),
-                    battery_capacity_mah: 6000,
-                    flight_hours: 42.5,
+                id: Some(String::from("dr-001")),
+                common: Some(common::Common {
+                    name: Some(String::from("Northwind")),
+                    manufacturer: Some(String::from("FERROS Demo")),
+                    serial_number: Some(String::from("D-1001")),
+                    status: Some(crate::data_structure::device_status::Status::Available),
                 }),
+                device: Some(record::DeviceType::Drone(drone::Drone {
+                    model: Some(String::from("Surveyor")),
+                    battery_capacity_mah: Some(6000),
+                    flight_hours: Some(42.5),
+                })),
             },
             record::Record {
-                id: String::from("rv-001"),
-                common: common::Common {
-                    name: String::from("Pebble"),
-                    manufacturer: String::from("FERROS Demo"),
-                    serial_number: String::from("G-2001"),
-                    status: crate::data_structure::device_status::Status::Maintenance,
-                },
-                device: record::DeviceType::Rover(rover::Rover {
-                    drive_type: String::from("tracks"),
-                    mileage_km: 128,
-                    operating_hours: 64,
+                id: Some(String::from("rv-001")),
+                common: Some(common::Common {
+                    name: Some(String::from("Pebble")),
+                    manufacturer: Some(String::from("FERROS Demo")),
+                    serial_number: Some(String::from("G-2001")),
+                    status: Some(crate::data_structure::device_status::Status::Maintenance),
                 }),
+                device: Some(record::DeviceType::Rover(rover::Rover {
+                    drive_type: Some(String::from("tracks")),
+                    mileage_km: Some(128),
+                    operating_hours: Some(64),
+                })),
             },
             record::Record {
-                id: String::from("dr-001"),
-                common: common::Common {
-                    name: String::from("Northwind"),
-                    manufacturer: String::from("FERROS Demo"),
-                    serial_number: String::from("D-1001"),
-                    status: crate::data_structure::device_status::Status::Available,
-                },
-                device: record::DeviceType::Drone(drone::Drone {
-                    model: String::from("Surveyor"),
-                    battery_capacity_mah: 6000,
-                    flight_hours: 42.5,
+                id: Some(String::from("dr-001")),
+                common: Some(common::Common {
+                    name: Some(String::from("Northwind")),
+                    manufacturer: Some(String::from("FERROS Demo")),
+                    serial_number: Some(String::from("D-1001")),
+                    status: Some(crate::data_structure::device_status::Status::Available),
                 }),
+                device: Some(record::DeviceType::Drone(drone::Drone {
+                    model: Some(String::from("Surveyor")),
+                    battery_capacity_mah: Some(6000),
+                    flight_hours: Some(42.5),
+                })),
             },
             record::Record {
-                id: String::from("dr-001"),
-                common: common::Common {
-                    name: String::from("Northwind"),
-                    manufacturer: String::from("FERROS Demo"),
-                    serial_number: String::from("D-1001"),
-                    status: crate::data_structure::device_status::Status::Available,
-                },
-                device: record::DeviceType::Drone(drone::Drone {
-                    model: String::from("Surveyor"),
-                    battery_capacity_mah: 6000,
-                    flight_hours: 42.5,
+                id: Some(String::from("dr-001")),
+                common: Some(common::Common {
+                    name: Some(String::from("Northwind")),
+                    manufacturer: Some(String::from("FERROS Demo")),
+                    serial_number: Some(String::from("D-1001")),
+                    status: Some(crate::data_structure::device_status::Status::Available),
                 }),
+                device: Some(record::DeviceType::Drone(drone::Drone {
+                    model: Some(String::from("Surveyor")),
+                    battery_capacity_mah: Some(6000),
+                    flight_hours: Some(42.5),
+                })),
             },
         ];
 
         let expected_output = vec![
             record::Record {
-                id: String::from("dr-001"),
-                common: common::Common {
-                    name: String::from("Northwind"),
-                    manufacturer: String::from("FERROS Demo"),
-                    serial_number: String::from("D-1001"),
-                    status: crate::data_structure::device_status::Status::Available,
-                },
-                device: record::DeviceType::Drone(drone::Drone {
-                    model: String::from("Surveyor"),
-                    battery_capacity_mah: 6000,
-                    flight_hours: 42.5,
+                id: Some(String::from("dr-001")),
+                common: Some(common::Common {
+                    name: Some(String::from("Northwind")),
+                    manufacturer: Some(String::from("FERROS Demo")),
+                    serial_number: Some(String::from("D-1001")),
+                    status: Some(crate::data_structure::device_status::Status::Available),
                 }),
+                device: Some(record::DeviceType::Drone(drone::Drone {
+                    model: Some(String::from("Surveyor")),
+                    battery_capacity_mah: Some(6000),
+                    flight_hours: Some(42.5),
+                })),
             },
             record::Record {
-                id: String::from("rv-001"),
-                common: common::Common {
-                    name: String::from("Pebble"),
-                    manufacturer: String::from("FERROS Demo"),
-                    serial_number: String::from("G-2001"),
-                    status: crate::data_structure::device_status::Status::Maintenance,
-                },
-                device: record::DeviceType::Rover(rover::Rover {
-                    drive_type: String::from("tracks"),
-                    mileage_km: 128,
-                    operating_hours: 64,
+                id: Some(String::from("rv-001")),
+                common: Some(common::Common {
+                    name: Some(String::from("Pebble")),
+                    manufacturer: Some(String::from("FERROS Demo")),
+                    serial_number: Some(String::from("G-2001")),
+                    status: Some(crate::data_structure::device_status::Status::Maintenance),
                 }),
+                device: Some(record::DeviceType::Rover(rover::Rover {
+                    drive_type: Some(String::from("tracks")),
+                    mileage_km: Some(128),
+                    operating_hours: Some(64),
+                })),
             },
         ];
 
