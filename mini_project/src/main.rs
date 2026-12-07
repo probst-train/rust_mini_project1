@@ -1,20 +1,26 @@
-// use std::io::ErrorKind;
-use std::{
-    io::{self, Write},
-    path::Path,
-};
-// use std::path::PathBuf; usefull for .join() paths
-
 //crates
 mod data_structure;
 mod file_explorer;
+mod my_error;
 mod parser;
 mod tsv;
 
 //import for use
+use std::{
+    error::Error,
+    io::{self, Write},
+    path::Path,
+    process::ExitCode,
+};
+// use std::path::PathBuf; usefull for .join() paths
 use file_explorer::file_explorer::*;
 
-fn main() -> Result<(), Box<dyn std::error::Error>> {
+use crate::my_error::error_handling;
+
+fn main() -> ExitCode {
+    // For collecting errors at runtime. Errors only known at runtime, not compile time -> dyn AND errors can be of different type and size -> Box
+    let mut errors: Vec<Box<dyn Error>> = Vec::new();
+
     let folder = match get_folder_from_parameter() {
         Ok(folder) => folder,
         Err(err) => {
@@ -70,7 +76,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     - Save TSV file to system
     */
     // dummy Record can be deleted after full implementation
-    let mut dummy_Records = vec![
+    let mut dummy_records = vec![
         data_structure::record::Record {
             id: String::from("dr-001"),
             common: data_structure::common::Common {
@@ -116,24 +122,50 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     ];
 
     //keep functions for std:out
-    tsv::validate::remove_duplicates_by_id(&mut dummy_Records);
+    tsv::validate::remove_duplicates_by_id(&mut dummy_records);
 
     let mut tsv_output_buffer: Vec<u8> = Vec::new();
-    match tsv::output::get_records_list_as_buffer(&dummy_Records, &mut tsv_output_buffer) {
-        Ok(_) => {}
-        Err(e) => { /*toDo: Add error to error list */ }
-    }
-
-    println!("=== TSV RECORDS OUTPUT ===");
-    match io::stdout().write_all(&tsv_output_buffer) {
-        Ok(_) => {}
-        Err(e) => { /*toDo */ }
+    match tsv::output::get_records_list_as_buffer(&dummy_records, &mut tsv_output_buffer) {
+        Ok(_) => {
+            println!("=== TSV RECORDS OUTPUT ===");
+            match io::stdout().write_all(&tsv_output_buffer) {
+                Ok(_) => {}
+                Err(e) => {
+                    errors.push(Box::new(e));
+                }
+            }
+        }
+        Err(e) => errors.push(Box::new(e)),
     }
 
     /* ToDo - Markus
     - Read error list and return value in main function
     */
-    eprintln!("=== Errors OUTPUT ===");
+    // dummy erros can be deleted after full implementation
+    errors.push(Box::new(std::io::Error::from(
+        std::io::ErrorKind::AlreadyExists,
+    )));
+    errors.push(Box::new(std::io::Error::from(std::io::ErrorKind::NotFound)));
+
+    if !errors.is_empty() {
+        let mut err_output_buffer: Vec<u8> = Vec::new();
+        match error_handling::output_errors_to_std_err(&errors, &mut err_output_buffer) {
+            Ok(_) => {
+                eprintln!("=== Errors OUTPUT ===");
+                match io::stderr().write_all(&err_output_buffer) {
+                    Ok(_) => {}
+                    Err(e) => {
+                        eprintln!("Printing error list failed.\n{e}");
+                        return ExitCode::FAILURE;
+                    }
+                }
+            }
+            Err(e) => {
+                eprintln!("Printing error list failed.\n{e}");
+                return ExitCode::FAILURE;
+            }
+        }
+    }
 
     /* ToDo -
     - Clean the main function by using libraries
@@ -146,5 +178,5 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     - Write documentation
     */
 
-    Ok(())
+    ExitCode::SUCCESS
 }
