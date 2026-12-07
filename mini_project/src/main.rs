@@ -21,6 +21,10 @@ fn main() -> ExitCode {
     // For collecting errors at runtime. Errors only known at runtime, not compile time -> dyn AND errors can be of different type and size -> Box
     let mut errors: Vec<Box<dyn Error>> = Vec::new();
 
+    /*ToDo - Eduardo - Completed
+    - Read path from cli arguments
+    - Handle Error Cases
+    */
     let folder = match get_folder_from_parameter() {
         Ok(folder) => folder,
         Err(err) => {
@@ -29,11 +33,22 @@ fn main() -> ExitCode {
         }
     };
 
+    /* ToDo - Eduardo
+    - Read folder directory recursively
+    - Handle Error Cases
+    - Check for Correct files .crab files)
+    */
     let mut paths: Vec<String> = Vec::new();
     let res = visit_folder(Path::new(&folder), &mut paths);
 
     println!("Files are: {:#?}", res);
 
+    /* ToDo - Eduardo
+    - Read .crab files
+    - Handle Error Cases
+    - Check for Validiy (Starts with CRAB 1 and end with END EXPORT))
+    - Check for non-utf8 chars (Makes file invalid)
+    */
     match res {
         Ok(value) => {
             for file in value {
@@ -46,24 +61,6 @@ fn main() -> ExitCode {
             eprintln!("There was an issue with the folder {folder} , {}", e)
         }
     }
-
-    /*ToDo - Eduardo - Completed
-    - Read path from cli arguments
-    - Handle Error Cases
-    */
-
-    /* ToDo - Eduardo
-    - Read folder directory recursively
-    - Handle Error Cases
-    - Check for Correct files .crab files)
-    */
-
-    /* ToDo - Eduardo
-    - Read .crab files
-    - Handle Error Cases
-    - Check for Validiy (Starts with CRAB 1 and end with END EXPORT))
-    - Check for non-utf8 chars (Makes file invalid)
-    */
 
     /* ToDo - Hendrik
     - Extract a valid file
@@ -78,46 +75,52 @@ fn main() -> ExitCode {
     // dummy Record can be deleted after full implementation
     let mut dummy_records = vec![
         data_structure::record::Record {
-            id: String::from("dr-001"),
-            common: data_structure::common::Common {
-                name: String::from("Northwind"),
-                manufacturer: String::from("FERROS Demo"),
-                serial_number: String::from("D-1001"),
-                status: data_structure::device_status::Status::Available,
-            },
-            device: data_structure::record::DeviceType::Drone(data_structure::drone::Drone {
-                model: String::from("Surveyor"),
-                battery_capacity_mah: 6000,
-                flight_hours: 42.5,
+            id: Some(String::from("dr-001")),
+            common: Some(data_structure::common::Common {
+                name: Some(String::from("Northwind")),
+                manufacturer: Some(String::from("FERROS Demo")),
+                serial_number: Some(String::from("D-1001")),
+                status: Some(data_structure::device_status::Status::Available),
             }),
+            device: Some(data_structure::record::DeviceType::Drone(
+                data_structure::drone::Drone {
+                    model: Some(String::from("Surveyor")),
+                    battery_capacity_mah: Some(6000),
+                    flight_hours: Some(42.5),
+                },
+            )),
         },
         data_structure::record::Record {
-            id: String::from("rv-001"),
-            common: data_structure::common::Common {
-                name: String::from("Pebble"),
-                manufacturer: String::from("FERROS Demo"),
-                serial_number: String::from("G-2001"),
-                status: crate::data_structure::device_status::Status::Maintenance,
-            },
-            device: data_structure::record::DeviceType::Rover(data_structure::rover::Rover {
-                drive_type: String::from("tracks"),
-                mileage_km: 128,
-                operating_hours: 64,
+            id: Some(String::from("rv-001")),
+            common: Some(data_structure::common::Common {
+                name: Some(String::from("Pebble")),
+                manufacturer: Some(String::from("FERROS Demo")),
+                serial_number: Some(String::from("G-2001")),
+                status: Some(crate::data_structure::device_status::Status::Maintenance),
             }),
+            device: Some(data_structure::record::DeviceType::Rover(
+                data_structure::rover::Rover {
+                    drive_type: Some(String::from("tracks")),
+                    mileage_km: Some(128),
+                    operating_hours: Some(64),
+                },
+            )),
         },
         data_structure::record::Record {
-            id: String::from("dr-001"),
-            common: data_structure::common::Common {
-                name: String::from("Northwind"),
-                manufacturer: String::from("FERROS Demo"),
-                serial_number: String::from("D-1001"),
-                status: crate::data_structure::device_status::Status::Available,
-            },
-            device: data_structure::record::DeviceType::Drone(data_structure::drone::Drone {
-                model: String::from("Surveyor"),
-                battery_capacity_mah: 6000,
-                flight_hours: 42.5,
+            id: Some(String::from("dr-001")),
+            common: Some(data_structure::common::Common {
+                name: Some(String::from("Northwind")),
+                manufacturer: Some(String::from("FERROS Demo")),
+                serial_number: Some(String::from("D-1001")),
+                status: Some(crate::data_structure::device_status::Status::Available),
             }),
+            device: Some(data_structure::record::DeviceType::Drone(
+                data_structure::drone::Drone {
+                    model: Some(String::from("Surveyor")),
+                    battery_capacity_mah: Some(6000),
+                    flight_hours: Some(42.5),
+                },
+            )),
         },
     ];
 

@@ -8,7 +8,7 @@ pub enum DeviceType {
 
 #[derive(Debug, PartialEq)]
 pub struct Record {
-    pub id: String,
-    pub common: Common,
-    pub device: DeviceType,
+    pub id: Option<String>,
+    pub common: Option<Common>,
+    pub device: Option<DeviceType>,
 }
