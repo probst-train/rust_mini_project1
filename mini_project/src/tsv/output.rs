@@ -33,7 +33,7 @@ pub fn get_records_list_as_buffer(
         };
         let status = match &record.common {
             Some(x) => match x.status.clone() {
-                Some(stat) => device_status::as_string(&stat),
+                Some(stat) => device_status::Status::as_string(&stat),
                 None => String::from(""),
             },
             None => String::from(""),

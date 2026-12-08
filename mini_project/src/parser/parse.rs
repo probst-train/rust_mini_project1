@@ -1,60 +1,177 @@
-// pub enum status {
-//     Available = 1,
-//     Maintenance = 2,
-//     Retired = 3,
-// }
+use crate::data_structure::{common, device_status, drone, rover, record};
 
-// pub struct Record {
-//     id: String,
-//     common: Common,
-//     rover: Rover,
-//     drone: Drone,
-// }
+pub fn get_entry_data_int(line: &str) -> Option<u32> {
+    println!("trying to parse line to number: {}", line);
+    let it = line.split('=');
+    let last = it.last()?; // throw error, no = found
 
-// pub struct Common {
-//     name: String,
-//     manufacturer: String,
-//     serial_number: String,
-//     status: status,
-// }
+    let number = last.trim().parse::<u32>();
+    match number {
+        Ok(v) => return Some(v),
+        Err(e) => {
+            eprint!("Received Error while parsing number: {e}");
+            return None
+        }
+    }
+}
 
-// pub struct Drone {
-//     model: String,
-//     battery_capacity_mah: u32,
-//     flight_hours: u32, //There is a record with a wrong name flight_hour instead flight_hours
-// }
+pub fn get_entry_data_float(line: &str) -> Option<f64> {
+    println!("trying to parse line to number: {}", line);
+    let it = line.split('=');
+    let last = it.last()?; // throw error, no = found
 
-// pub struct Rover {
-//     drive_type: String,
-//     mileage_km: u32,
-//     operating_hours: u32,
-// }
+    let number = last.trim().parse::<f64>();
+    match number {
+        Ok(v) => return Some(v),
+        Err(e) => {
+            eprint!("Received Error while parsing number: {e}");
+            return None
+        }
+    }
+}
 
-pub fn extract_records(record: &str) {
+pub fn get_entry_data_str(line: &str) -> Option<String> {
+    let it = line.split('=');
+    let last = it.last()?; // throw error, no = found
+
+    //check for string
+    let mut it_data= last.split('"');
+    let _first = it_data.next();
+    let second = it_data.next();
+    //remove extra whitespaces and "-Symbols
+        //string cleanup funktion?
+    match second {
+        Some(d) => return Some(d.to_string()),
+        None => None
+    }
+}
+
+
+
+pub fn extract_records(record: &str) -> Result<record::Record, String> {
     let mut common_flag: bool = false;
     let mut drone_flag: bool = false;
     let mut rover_flag: bool = false;
-    //let mut record_device: Record;
+
+    let mut common: common::Common = common::Common::new();
+    let mut drone: drone::Drone = drone::Drone::new();
+    let mut rover: rover::Rover = rover::Rover::new();
+    let mut device_id: String = "".to_string();
 
     for each in record.split("\n") {
-        //cleaprintln!("line: {:#?}", each);
-        if each.contains("BEGIN DEVICE") {
-            let _device_id = each.to_string().split_off(12);
-            //println!("device_id = {:#?}", device_id);
-        } else if each.contains("COMMON") {
+        println!("line: {:#?}", each);   
+        if each.contains("BEGIN DEVICE") { //DEVICE has to be opional?
+            //Begin Flag? Kann bei End device gechekt werden, wolls schon true, alle Daten resetten und Fehler werfen
+            // check for END flag as well? Split into records list? 
+                // go over list for parsing
+            device_id = each.to_string().split_off(12);
+            device_id = get_entry_data_str(&device_id).unwrap();
+            println!("device_id = {:#?}", device_id);
+        } else if each.contains("COMMON") { //use regex match here, only allow for additional whitespaces
             common_flag = true;
+            drone_flag = false;
+            rover_flag = false;
         } else if each.contains("DRONE") {
             drone_flag = true;
+            common_flag = false;
+            rover_flag = false;
         } else if each.contains("ROVER") {
             rover_flag = true;
+            common_flag = false;
+            drone_flag = false;
         } else {
             if common_flag {
-                //println!("The splitted line is {:#?}",each.split("="));
-            } else if drone_flag {
-            } else if rover_flag {
+                println!("The splitted line is {:#?}",each);
+                common.fill(each);
+                //here call something like expected struct.fill
+                //impl a fill for every struct
+                //in fill, do a regex match do expected parameters
+                //everything else, return error and abort the entire Record
+            } 
+            else if drone_flag {
+                drone.fill(each);
+            } 
+            else if rover_flag {
+                rover.fill(each);
             }
         }
     }
+    println!("{:#?}", common);
+    println!("{:#?}", rover);
+    println!("{:#?}", drone);
+    
+    let device: record::DeviceType;
 
-    // println!("the record is contained here with the following data: {:#?}",record.split("\n"));
+    if rover_flag {
+        device = record::DeviceType::Rover(rover);
+    } else if drone_flag {
+        device = record::DeviceType::Drone(drone);
+    } else {
+        return Err("did not find Drone or Rover, abort parsing".to_string());
+    }
+    let record: record::Record = record::Record { id: Some(device_id), common: Some(common), device: Some(device) };
+    println!("parsed record is: {:?}", record);
+    return Ok(record);
+
 }
+
+//################
+//### UNITTEST ###
+//################
+//cmd: cargo test tsv::parse::tests -- --nocapture
+#[test]
+fn working_record_drone() {
+    assert_eq!(extract_records(r#"BEGIN DEVICE "dr-001"
+  COMMON
+    name = "Northwind"
+    manufacturer = "FERROS Demo"
+    serial_number = "D-1001"
+    status = "available"
+  DRONE
+    model = "Surveyor"
+    battery_capacity_mah = 6000
+    flight_hours = 42.5
+END DEVICE"#).unwrap(),
+        record::Record { 
+            id: Some("dr-001".to_string()), 
+            common: Some(common::Common { 
+                name: Some("Northwind".to_string()), 
+                manufacturer: Some("FERROS Demo".to_string()), 
+                serial_number: Some("D-1001".to_string()), 
+                status: Some(device_status::Status::Available) }),
+            device: Some(record::DeviceType::Drone(
+                drone::Drone { 
+                    model: Some("Surveyor".to_string()), 
+                    battery_capacity_mah: Some(6000), 
+                    flight_hours: Some(42.5) }))
+        });
+}
+
+#[test]
+fn working_record_rover() {
+    assert_eq!(extract_records(r#"BEGIN DEVICE "rv-001"
+  COMMON
+    name = "Pebble"
+    manufacturer = "FERROS Demo"
+    serial_number = "G-2001"
+    status = "maintenance"
+  ROVER
+    drive_type = "tracks"
+    mileage_km = 128
+    operating_hours = 64
+END DEVICE"#).unwrap(),
+    record::Record { 
+        id: Some("rv-001".to_string()), 
+        common: Some(common::Common { 
+            name: Some("Pebble".to_string()), 
+            manufacturer: Some("FERROS Demo".to_string()), 
+            serial_number: Some("G-2001".to_string()), 
+            status: Some(device_status::Status::Maintenance) }), 
+        device: Some(record::DeviceType::Rover(
+            rover::Rover { 
+                drive_type: Some("tracks".to_string()), 
+                mileage_km: Some(128), 
+                operating_hours: Some(64) })) }
+);
+}
+
