@@ -6,11 +6,11 @@ pub enum Status {
 }
 
 impl Status{
-    pub fn as_string(status: &Status) -> String {
-        match status {
-            Status::Available => String::from("available"),
-            Status::Maintenance => String::from("maintenance"),
-            Status::Retired => String::from("retired"),
+    pub fn as_string(&self) -> &'static str {
+        match self {
+            Status::Available => "available",
+            Status::Maintenance => "maintenance",
+            Status::Retired => "retired",
         }
     }
 
