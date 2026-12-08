@@ -18,9 +18,13 @@ impl Common {
             status: None
         }
     }
+    //refatctor fill function to return Err
+    //Return Empty Ok() in case of success, otherwise Err()
     pub fn fill(&mut self, input: &str) {
+        //let fieldName = getFieldName(input);
         match input {
-            input if input.contains("name") => self.name = get_entry_data_str(input), //cut start of
+            //search for : and make exact match instead of contains
+            input if input.contains("name") => self.name = get_entry_data_str(input),
             input if input.contains("manufacturer") => self.manufacturer = get_entry_data_str(input),
             input if input.contains("serial_number") => self.serial_number = get_entry_data_str(input),
             input if input.contains("status") => self.status = device_status::Status::from_string(&get_entry_data_str(input).unwrap()),
@@ -113,6 +117,19 @@ mod tests {
             status: None,
         };
         common.fill("flight_hours = 42.5");
+        assert_eq!(expected_common, common);
+    }
+
+    #[test]
+    fn fill_fail_2() {
+        let mut common: Common = Common::new();
+        let expected_common: Common = Common {
+            name: None,
+            manufacturer: None,
+            serial_number: None,
+            status: None,
+        };
+        common.fill("flight_hours =");
         assert_eq!(expected_common, common);
     }
 }
