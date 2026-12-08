@@ -1,7 +1,7 @@
 //##############
 //### IMPORT ###
 //##############
-use crate::data_structure::{device_status, record};
+use crate::data_structure::record;
 use std::io::{self, Write};
 
 //######################
@@ -17,64 +17,32 @@ pub fn get_records_list_as_buffer(
     writeln!(std_out_writer, "{tsv_header}")?;
 
     for record in records {
-        let id = &record.id.clone().unwrap_or(String::from(""));
-        let mut device_type = String::from("");
-        let name = match &record.common {
-            Some(x) => x.name.clone().unwrap_or(String::from("")),
-            None => String::from(""),
-        };
-        let manufactorer = match &record.common {
-            Some(x) => x.manufacturer.clone().unwrap_or(String::from("")),
-            None => String::from(""),
-        };
-        let serial_number = match &record.common {
-            Some(x) => x.serial_number.clone().unwrap_or(String::from("")),
-            None => String::from(""),
-        };
-        let status = match &record.common {
-            Some(x) => match x.status.clone() {
-                Some(stat) => device_status::Status::as_string(&stat),
-                None => String::from(""),
-            },
-            None => String::from(""),
-        };
-        let mut model = String::from("");
+        // let id = &record.id.clone().unwrap_or(String::from(""));
+        let id = &record.id.as_deref().unwrap_or("");
+        let mut device_type = "";
+        let name = record.common.as_ref().and_then(|common| common.name.as_deref()).unwrap_or("");
+        let manufactorer = record.common.as_ref().and_then(|common| common.manufacturer.as_deref()).unwrap_or("");
+        let serial_number = record.common.as_ref().and_then(|common|common.serial_number.as_deref()).unwrap_or("");
+        let status = record.common.as_ref().and_then(|common|common.status.as_ref()).map_or("", |v| v.as_string());
+        let mut model = "";
         let mut battery_capacity_mah = String::from("");
         let mut flight_hours = String::from("");
-        let mut drive_type = String::from("");
+        let mut drive_type = "";
         let mut mileage_km = String::from("");
         let mut operating_hours = String::from("");
 
         match &record.device {
             Some(record::DeviceType::Drone(drone)) => {
-                device_type = String::from("Drone");
-                model = match drone.model.clone() {
-                    Some(x) => x,
-                    None => String::from(""),
-                };
-                battery_capacity_mah = match drone.battery_capacity_mah {
-                    Some(x) => x.to_string(),
-                    None => String::from(""),
-                };
-                flight_hours = match drone.flight_hours {
-                    Some(x) => x.to_string(),
-                    None => String::from(""),
-                };
+                device_type = "Drone";
+                model = drone.model.as_ref().map_or("",|v|v);
+                battery_capacity_mah = drone.battery_capacity_mah.as_ref().map_or(String::from(""), |v| v.to_string());
+                flight_hours = drone.flight_hours.as_ref().map_or(String::from(""),|v| v.to_string());
             }
             Some(record::DeviceType::Rover(rover)) => {
-                device_type = String::from("Rover");
-                drive_type = match rover.drive_type.clone() {
-                    Some(x) => x,
-                    None => String::from(""),
-                };
-                mileage_km = match rover.mileage_km {
-                    Some(x) => x.to_string(),
-                    None => String::from(""),
-                };
-                operating_hours = match rover.operating_hours {
-                    Some(x) => x.to_string(),
-                    None => String::from(""),
-                };
+                device_type = "Rover";
+                drive_type = rover.drive_type.as_ref().map_or("", |v| v);
+                mileage_km = rover.mileage_km.as_ref().map_or(String::from(""), |v| v.to_string());
+                operating_hours = rover.operating_hours.as_ref().map_or(String::from(""), |v| v.to_string());
             }
             None => {}
         }
@@ -178,6 +146,39 @@ rv-001	Rover	Pebble	FERROS Demo	G-2001	maintenance				tracks	128	64
         let expected_output = String::from("id	type	name	manufacturer	serial_number	status	model	battery_capacity_mah	flight_hours	drive_type	mileage_km	operating_hours
 dr-001	Drone	Northwind	FERROS Demo	D-1001	available	Surveyor	6000	42.5			
 rv-001	Rover	Pebble	FERROS Demo	G-2001	maintenance				tracks	128	64");
+
+        let mut buffer = Vec::new();
+        assert_matches!(get_records_list_as_buffer(&test_vec, &mut buffer), Ok(()));
+        assert_ne!(String::from_utf8(buffer).unwrap(), expected_output);
+    }
+
+    #[test]
+    fn buffer_none_option_values_passed() {
+        let test_vec = vec![
+            record::Record {
+                id: None,
+                common: None,
+                device: None,
+            },
+            record::Record {
+                id: Some(String::from("rv-001")),
+                common: Some(common::Common {
+                    name: None,
+                    manufacturer: None,
+                    serial_number: None,
+                    status: None,
+                }),
+                device: Some(record::DeviceType::Rover(rover::Rover {
+                    drive_type: None,
+                    mileage_km: None,
+                    operating_hours: None,
+                })),
+            },
+        ];
+
+        let expected_output = String::from("id	type	name	manufacturer	serial_number	status	model	battery_capacity_mah	flight_hours	drive_type	mileage_km	operating_hours
+											
+rv-001	Rover										");
 
         let mut buffer = Vec::new();
         assert_matches!(get_records_list_as_buffer(&test_vec, &mut buffer), Ok(()));
