@@ -15,7 +15,7 @@ use std::{
 // use std::path::PathBuf; usefull for .join() paths
 use file_explorer::file_explorer::*;
 
-use crate::my_error::error_handling;
+use crate::{data_structure::record, my_error::error_handling};
 
 fn main() -> ExitCode {
     // For collecting errors at runtime. Errors only known at runtime, not compile time -> dyn AND errors can be of different type and size -> Box
@@ -43,6 +43,8 @@ fn main() -> ExitCode {
 
     println!("Files are: {:#?}", res);
 
+    let mut records:Vec<record::Record> = Vec::new(); 
+
     /* ToDo - Eduardo
     - Read .crab files
     - Handle Error Cases
@@ -52,9 +54,13 @@ fn main() -> ExitCode {
     match res {
         Ok(value) => {
             for file in value {
-                if let Err(err) = check_files(&file) {
-                    eprintln!("Skipping {file}: {err}");
+                match  check_files(&file) {
+                    Ok(r) => records = r,
+                    Err(err) => errors.push(Box::new(err)),
                 }
+                /*if let Err(err) = check_files(&file) {
+                    eprintln!("Skipping {file}: {err}");
+                }*/
             }
         }
         Err(e) => {
@@ -73,7 +79,7 @@ fn main() -> ExitCode {
     - Save TSV file to system
     */
     // dummy Record can be deleted after full implementation
-    let mut dummy_records = vec![
+    /*let mut dummy_records = vec![
         data_structure::record::Record {
             id: Some(String::from("dr-001")),
             common: Some(data_structure::common::Common {
@@ -122,13 +128,13 @@ fn main() -> ExitCode {
                 },
             )),
         },
-    ];
+    ];*/
 
     //keep functions for std:out
-    tsv::validate::remove_duplicates_by_id(&mut dummy_records);
+    tsv::validate::remove_duplicates_by_id(&mut records);
 
     let mut tsv_output_buffer: Vec<u8> = Vec::new();
-    match tsv::output::get_records_list_as_buffer(&dummy_records, &mut tsv_output_buffer) {
+    match tsv::output::get_records_list_as_buffer(&records, &mut tsv_output_buffer) {
         Ok(_) => {
             println!("=== TSV RECORDS OUTPUT ===");
             match io::stdout().write_all(&tsv_output_buffer) {
