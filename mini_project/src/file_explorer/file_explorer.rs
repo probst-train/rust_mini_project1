@@ -4,6 +4,7 @@ use std::io;
 use std::io::ErrorKind;
 use std::path::Path;
 
+use crate::data_structure::record::Record;
 use crate::parser::parse::*;
 
 /// Function gets the folder path from the first cli argument.
@@ -63,14 +64,13 @@ pub fn visit_folder(dir: &Path, container: &mut Vec<String>) -> io::Result<Vec<S
 
 /// Checks that the desired file contains a valid CRAB 1 and END EXPORT instructions
 /// Errors: Returns InvalidData if the validity words are not correct
-pub fn check_files(filepath: &String) -> io::Result<()> {
+pub fn check_files(filepath: &String) -> Result<Vec<Record>, io::Error> {
     let lines = fs::read_to_string(Path::new(filepath));
     match lines {
         Ok(value) => {
             if value.contains("CRAB 1") && value.contains("END EXPORT") {
                 println!("The validity is correct");
-                parse_string_content(value);
-                Ok(())
+                return parse_string_content(value);
             } else {
                 eprintln!("The file does not contain a valid CRAB 1 file validity");
                 Err(io::Error::new(
@@ -92,7 +92,7 @@ pub fn check_files(filepath: &String) -> io::Result<()> {
 /// Splits all the records inside the .crab file extracting only the String that needs to be read
 ///
 /// Records are found by pairing the BEGIN DEVICE and END DEVICE words inside the file, if a record does not start properly that input is ignored
-pub fn parse_string_content(content: String) {
+pub fn parse_string_content(content: String) -> Result<Vec<Record>, io::Error> {
     let start_index = 0;
     let occurrences_begin: Vec<usize> = content
         .match_indices("BEGIN DEVICE")
@@ -108,18 +108,37 @@ pub fn parse_string_content(content: String) {
         occurrences_begin, occurrences_end
     );
 
-    if occurrences_begin.len() == occurrences_end.len() {
+    let mut records : Vec<Record> = Vec::new();
+    if occurrences_begin.len() == occurrences_end.len() { 
         //println!("The vectors have the same size, Possible the sections can be extracted safely");
         // for (i,val) in  occurrences_begin.into_iter().enumerate() {
         //     extract_records(content[&occurrences_begin[i]..occurrences_end[i]]);
         // }
         for (begin, end) in occurrences_begin.iter().zip(occurrences_end.iter()) {
-            extract_records(&content[*begin..*end]);
+            match extract_records(&content[*begin..*end]) {
+                Ok(r) => records.push(r),
+                Err(e) => eprintln!("{e}") //Erros have to be pushed: errors.push(e)
+            }
         }
+        return Ok(records);
     } else if occurrences_begin.len() > occurrences_end.len() {
         println!("The begin vector contains more ocurrences"); //We need to check if the extra BEGIN is at the begginign or at the end
+        //return Err("The begin vector contains more ocurrences".to_string());
+        return Err(io::Error::new(
+            ErrorKind::InvalidData,
+            format!(
+                "The begin vector contains more ocurrences"
+            ),
+        ))
     } else {
         println!("The end vector contains more ocurrences"); //We need to check if the extra END is at the begginign or at the end
+        //return Err("The end vector contains more ocurrences".to_string());
+        return Err(io::Error::new(
+            ErrorKind::InvalidData,
+            format!(
+                "The end vector contains more ocurrences"
+            ),
+        ))
     }
 }
 
