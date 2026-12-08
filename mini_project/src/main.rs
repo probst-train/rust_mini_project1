@@ -24,22 +24,24 @@ fn main() -> ExitCode {
     /*ToDo - Eduardo - Completed
     - Read path from cli arguments
     - Handle Error Cases
+    - In case of failure with the folder we push the error in errors vector.
     */
     let folder = match get_folder_from_parameter() {
         Ok(folder) => folder,
         Err(err) => {
             eprintln!("{err}");
-            std::process::exit(1);
-        }
+            errors.push(Box::new(err));
+            return ExitCode::FAILURE;}, // We can not return Success
     };
 
     /* ToDo - Eduardo
     - Read folder directory recursively
     - Handle Error Cases
     - Check for Correct files .crab files)
+    - In case of file issues, error is pushed in errors vector.
     */
-    let mut paths: Vec<String> = Vec::new();
-    let res = visit_folder(Path::new(&folder), &mut paths);
+    let mut paths: Vec<String> = Vec::new(); // This is a tmp vector used to go through all the subfolders
+    let res = visit_folder(Path::new(&folder), &mut paths, &mut errors);
 
     println!("Files are: {:#?}", res);
 
@@ -50,6 +52,7 @@ fn main() -> ExitCode {
     - Handle Error Cases
     - Check for Validiy (Starts with CRAB 1 and end with END EXPORT))
     - Check for non-utf8 chars (Makes file invalid)
+    - In case of validity issues error is pushed in errors vector.
     */
     match res {
         Ok(value) => {
@@ -64,7 +67,9 @@ fn main() -> ExitCode {
             }
         }
         Err(e) => {
-            eprintln!("There was an issue with the folder {folder} , {}", e)
+            eprintln!("There was an issue with the folder {folder} , {}", e);
+            errors.push(Box::new(e));
+            
         }
     }
 
@@ -175,11 +180,6 @@ fn main() -> ExitCode {
             }
         }
     }
-
-    /* ToDo -
-    - Clean the main function by using libraries
-    -
-     */
 
     /* General ToDo - All
     - Create Unit Test
