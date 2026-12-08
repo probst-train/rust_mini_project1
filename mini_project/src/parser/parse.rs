@@ -1,7 +1,10 @@
 use crate::data_structure::{common, device_status, drone, rover, record};
 
+//move to something like data_structure helpers? -> but the actual parsing is done here, so parsing helpers?
+//lots of parsing special cases need to be handled here
+//get_entry_data could be rafactored to share more code
 pub fn get_entry_data_int(line: &str) -> Option<u32> {
-    println!("trying to parse line to number: {}", line);
+    //println!("trying to parse line to number: {}", line);
     let it = line.split('=');
     let last = it.last()?; // throw error, no = found
 
@@ -16,7 +19,7 @@ pub fn get_entry_data_int(line: &str) -> Option<u32> {
 }
 
 pub fn get_entry_data_float(line: &str) -> Option<f64> {
-    println!("trying to parse line to number: {}", line);
+    //println!("trying to parse line to number: {}", line);
     let it = line.split('=');
     let last = it.last()?; // throw error, no = found
 
@@ -38,8 +41,6 @@ pub fn get_entry_data_str(line: &str) -> Option<String> {
     let mut it_data= last.split('"');
     let _first = it_data.next();
     let second = it_data.next();
-    //remove extra whitespaces and "-Symbols
-        //string cleanup funktion?
     match second {
         Some(d) => return Some(d.to_string()),
         None => None
@@ -59,15 +60,13 @@ pub fn extract_records(record: &str) -> Result<record::Record, String> {
     let mut device_id: String = "".to_string();
 
     for each in record.split("\n") {
-        println!("line: {:#?}", each);   
+        //println!("line: {:#?}", each);   
+        
         if each.contains("BEGIN DEVICE") { //DEVICE has to be opional?
-            //Begin Flag? Kann bei End device gechekt werden, wolls schon true, alle Daten resetten und Fehler werfen
-            // check for END flag as well? Split into records list? 
-                // go over list for parsing
             device_id = each.to_string().split_off(12);
             device_id = get_entry_data_str(&device_id).unwrap();
-            println!("device_id = {:#?}", device_id);
-        } else if each.contains("COMMON") { //use regex match here, only allow for additional whitespaces
+            //println!("device_id = {:#?}", device_id);
+        } else if each.contains("COMMON") {
             common_flag = true;
             drone_flag = false;
             rover_flag = false;
@@ -82,11 +81,9 @@ pub fn extract_records(record: &str) -> Result<record::Record, String> {
         } else {
             if common_flag {
                 println!("The splitted line is {:#?}",each);
+                //make sure to only write in empty fields, do not override if multiple entries found
+                //once fill returns Error, report it back, abort this record (return)
                 common.fill(each);
-                //here call something like expected struct.fill
-                //impl a fill for every struct
-                //in fill, do a regex match do expected parameters
-                //everything else, return error and abort the entire Record
             } 
             else if drone_flag {
                 drone.fill(each);
@@ -96,9 +93,11 @@ pub fn extract_records(record: &str) -> Result<record::Record, String> {
             }
         }
     }
+    /*
     println!("{:#?}", common);
     println!("{:#?}", rover);
     println!("{:#?}", drone);
+    */
     
     let device: record::DeviceType;
 
@@ -110,7 +109,7 @@ pub fn extract_records(record: &str) -> Result<record::Record, String> {
         return Err("did not find Drone or Rover, abort parsing".to_string());
     }
     let record: record::Record = record::Record { id: Some(device_id), common: Some(common), device: Some(device) };
-    println!("parsed record is: {:?}", record);
+    //println!("parsed record is: {:?}", record);
     return Ok(record);
 
 }
