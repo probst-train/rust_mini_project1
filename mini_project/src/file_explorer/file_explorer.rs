@@ -6,21 +6,26 @@ use std::path::Path;
 
 use crate::data_structure::record::Record;
 use crate::parser::parse::*;
+use crate::Error;
 
 /// Function gets the folder path from the first cli argument.
 ///
 /// Usage: cargo run -- /folder/path/"
 ///
+/// Assumption: The /example folder needs to exist inside this project root folder
 pub fn get_folder_from_parameter() -> Result<String, std::io::Error> {
-    // let exe_path = env::current_dir()?;
-    // let full_path = exe_path.join(folder);
-    // println!("The current exec path is {:#?}", full_path);
     let args: Vec<String> = env::args().collect();
 
     //let args.get(1); //.expect("This file should be used as in the following example cargo run -- /folder/path/")
 
     match args.get(1) {
-        Some(folder) => Ok(folder.clone()),
+        Some(folder) => {
+            let exe_path = env::current_dir()?;
+            let full_path = exe_path.join(folder);
+            println!("The current exec path is {:#?}", full_path);
+            Ok(full_path.display().to_string()) //Converting Pathbuf to String 
+        
+        },
         None => Err(std::io::Error::new(
             std::io::ErrorKind::InvalidInput,
             "Usage: cargo run -- <folder>",
@@ -34,7 +39,9 @@ pub fn get_folder_from_parameter() -> Result<String, std::io::Error> {
 ///
 /// Errors: it returns an error if the path can't be read or if file contaisn an invalid character
 ///
-pub fn visit_folder(dir: &Path, container: &mut Vec<String>) -> io::Result<Vec<String>> {
+pub fn visit_folder(dir: &Path, 
+    container: &mut Vec<String>, 
+    errors: &mut Vec<Box<dyn Error>>) -> io::Result<Vec<String>> {
     // let entries = fs::read_dir(dir)?
     for entry in fs::read_dir(dir)
         .map_err(|e| io::Error::new(e.kind(), format!("cannot read {:?}: {}", dir, e)))?
@@ -42,17 +49,30 @@ pub fn visit_folder(dir: &Path, container: &mut Vec<String>) -> io::Result<Vec<S
         let path = entry?.path();
         let test_dir = path.is_dir();
         if test_dir {
-            //println!("I found a folder {:?}", path);
-            if let Err(err) = visit_folder(&path, container) {
-                eprintln!("Skipping {:?}: {}", path, err);
-            } //I have an unused result that needs to be 
-        } else {
-            let found_file = path.into_os_string().into_string().map_err(|os| {
-                io::Error::new(ErrorKind::InvalidData, format!("non-UTF-8 path: {:?}", os))
-            })?;
-            //println!("This is a file {:?}", found_file);
-
-            container.push(found_file);
+            //This is a folder case
+            if let Err(err) = visit_folder(&path, container, errors) {
+                eprintln!("Skipping folder {:?}: {}", path, err);
+                errors.push(Box::new(err));
+            }
+            //This is a file case
+            } else {
+                let found_file = match path.into_os_string().into_string() {
+                    Ok(file) => file,
+                    Err(os) => {
+                        errors.push(Box::new(io::Error::new(
+                            ErrorKind::InvalidData,
+                            format!("non-UTF-8 path: {:?}", os),
+                        )));
+                        continue;
+                    }
+                };
+            if found_file.contains(".crab"){
+                container.push(found_file);
+            }
+            else {errors.push(Box::new(io::Error::new(
+                            ErrorKind::InvalidFilename,
+                            format!("non-CRAB file: {:?}",found_file),
+                        )));}
         }
     }
     Ok(container
@@ -70,14 +90,14 @@ pub fn check_files(filepath: &String) -> Result<Vec<Record>, io::Error> {
         Ok(value) => {
             if value.contains("CRAB 1") && value.contains("END EXPORT") {
                 println!("The validity is correct");
-                return parse_string_content(value);
+                parse_string_content(value)
             } else {
                 eprintln!("The file does not contain a valid CRAB 1 file validity");
                 Err(io::Error::new(
                     ErrorKind::InvalidData,
                     format!(
                         "The file does not contain a valid CRAB 1 file validity: {:?}",
-                        value
+                        filepath
                     ),
                 ))
             }
@@ -152,8 +172,9 @@ mod tests {
         //Assume the /export folder is one folder outside this package
         let my_path = concat!(env!("CARGO_MANIFEST_DIR"), "/../export/recovered/"); //CARGO_MANIFEST_DIR points to the directory containing the Cargo.toml 
         let mut paths: Vec<String> = Vec::new();
+        let mut errors: Vec<Box<dyn Error>> = Vec::new();
 
-        let files = visit_folder(Path::new(my_path), &mut paths)
+        let files = visit_folder(Path::new(my_path), &mut paths, &mut errors)
             .expect("This expect allows me to bypass the Result format");
 
         let expected = vec![
