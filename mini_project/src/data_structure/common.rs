@@ -1,5 +1,5 @@
 use crate::data_structure::device_status;
-use crate::parser::parse::get_entry_data_str;
+use crate::parser::parse;
 
 #[derive(Debug, PartialEq)]
 pub struct Common {
@@ -21,13 +21,13 @@ impl Common {
     //refatctor fill function to return Err
     //Return Empty Ok() in case of success, otherwise Err()
     pub fn fill(&mut self, input: &str) {
-        //let fieldName = getFieldName(input);
+        let field_name: String = parse::get_field_name(input);
         match input {
-            //search for : and make exact match instead of contains
-            input if input.contains("name") => self.name = get_entry_data_str(input),
-            input if input.contains("manufacturer") => self.manufacturer = get_entry_data_str(input),
-            input if input.contains("serial_number") => self.serial_number = get_entry_data_str(input),
-            input if input.contains("status") => self.status = device_status::Status::from_string(&get_entry_data_str(input).unwrap()),
+            //search for = and make exact match instead of contains
+            input if field_name.eq("name") => self.name = parse::get_entry_data_str(input),
+            input if field_name.eq("manufacturer") => self.manufacturer = parse::get_entry_data_str(input),
+            input if field_name.eq("serial_number") => self.serial_number = parse::get_entry_data_str(input),
+            input if field_name.eq("status") => self.status = device_status::Status::from_string(&parse::get_entry_data_str(input).unwrap()),
             _ => (),
         }
     }

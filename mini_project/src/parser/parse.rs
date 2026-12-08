@@ -38,12 +38,26 @@ pub fn get_entry_data_str(line: &str) -> Option<String> {
     let last = it.last()?; // throw error, no = found
 
     //check for string
+    //TODO check for number of " it should be 2
     let mut it_data= last.split('"');
     let _first = it_data.next();
     let second = it_data.next();
     match second {
         Some(d) => return Some(d.to_string()),
         None => None
+    }
+}
+
+pub fn get_field_name(line: &str) -> String {
+    /* TODO
+    Field names start with a-z and contain only a-z, 0-9, or underscores.
+    Spaces and tabs around the equals sign are optional. Each field has
+    exactly one value. */
+    let mut it = line.split('=');
+    let first = it.next();
+    match first {
+        Some(s) => return s.trim().to_string(),
+        None => return "".to_string()
     }
 }
 
@@ -62,11 +76,12 @@ pub fn extract_records(record: &str) -> Result<record::Record, String> {
     for each in record.split("\n") {
         //println!("line: {:#?}", each);   
         
-        if each.contains("BEGIN DEVICE") { //DEVICE has to be opional?
+        if each.contains("BEGIN DEVICE") {
             device_id = each.to_string().split_off(12);
             device_id = get_entry_data_str(&device_id).unwrap();
             //println!("device_id = {:#?}", device_id);
         } else if each.contains("COMMON") {
+            //TODO  Section names cannot repeat within a record
             common_flag = true;
             drone_flag = false;
             rover_flag = false;
