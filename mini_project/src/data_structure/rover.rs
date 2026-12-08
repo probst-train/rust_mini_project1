@@ -23,5 +23,73 @@ impl Rover {
             _ => (),
         }
     }
-    // a check valid (all fields?)
+}
+
+//################
+//### UNITTEST ###
+//################
+//cmd: cargo test data_structure::rover::tests -- --nocapture
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn fill_drive_type() {
+        let mut rover: Rover = Rover::new();
+        let expected_rover: Rover = Rover {
+            drive_type: Some("tracks".to_string()),
+            mileage_km: None,
+            operating_hours: None,
+        };
+        rover.fill("drive_type = \"tracks\"");
+        assert_eq!(expected_rover, rover);
+    }
+
+    #[test]
+    fn fill_mileage() {
+        let mut rover: Rover = Rover::new();
+        let expected_rover: Rover = Rover {
+            drive_type: None,
+            mileage_km: Some(128),
+            operating_hours: None,
+        };
+        rover.fill("mileage_km = 128");
+        assert_eq!(expected_rover, rover);
+    }
+
+    #[test]
+    fn fill_operating_hours() {
+        let mut rover: Rover = Rover::new();
+        let expected_rover: Rover = Rover {
+            drive_type: None,
+            mileage_km: None,
+            operating_hours: Some(64),
+        };
+        rover.fill("     operating_hours = 64");
+        assert_eq!(expected_rover, rover);
+    }
+
+    #[test]
+    fn fill_fail_empty_string() {
+        let mut rover: Rover = Rover::new();
+        let expected_rover: Rover = Rover {
+            drive_type: None,
+            mileage_km: None,
+            operating_hours: None,
+        };
+        rover.fill("");
+        assert_eq!(expected_rover, rover);
+    }
+
+    #[test]
+    fn fill_fail() {
+        let mut rover: Rover = Rover::new();
+        let expected_rover: Rover = Rover {
+            drive_type: None,
+            mileage_km: None,
+            operating_hours: None,
+        };
+        rover.fill("flight_hours = 42.5");
+        assert_eq!(expected_rover, rover);
+    }
 }

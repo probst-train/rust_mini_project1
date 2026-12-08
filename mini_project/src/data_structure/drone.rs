@@ -23,5 +23,73 @@ impl Drone {
             _ => (),
         }
     }
-    // a check valid (all fields?)
+}
+
+//################
+//### UNITTEST ###
+//################
+//cmd: cargo test data_structure::drone::tests -- --nocapture
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn fill_model() {
+        let mut drone: Drone = Drone::new();
+        let expected_drone: Drone = Drone {
+            model: Some("Surveyor".to_string()),
+            battery_capacity_mah: None,
+            flight_hours: None,
+        };
+        drone.fill("    model = \"Surveyor\"");
+        assert_eq!(expected_drone, drone);
+    }
+
+    #[test]
+    fn fill_battery() {
+        let mut drone: Drone = Drone::new();
+        let expected_drone: Drone = Drone {
+            model: None,
+            battery_capacity_mah: Some(6000),
+            flight_hours: None,
+        };
+        drone.fill("battery_capacity_mah = 6000");
+        assert_eq!(expected_drone, drone);
+    }
+
+    #[test]
+    fn fill_flight_hours() {
+        let mut drone: Drone = Drone::new();
+        let expected_drone: Drone = Drone {
+            model: None,
+            battery_capacity_mah: None,
+            flight_hours: Some(42.5),
+        };
+        drone.fill("    flight_hours = 42.5");
+        assert_eq!(expected_drone, drone);
+    }
+
+    #[test]
+    fn fill_fail_empty_string() {
+        let mut drone: Drone = Drone::new();
+        let expected_drone: Drone = Drone {
+            model: None,
+            battery_capacity_mah: None,
+            flight_hours: None,
+        };
+        drone.fill("");
+        assert_eq!(expected_drone, drone);
+    }
+
+    #[test]
+    fn fill_fail() {
+        let mut drone: Drone = Drone::new();
+        let expected_drone: Drone = Drone {
+            model: None,
+            battery_capacity_mah: None,
+            flight_hours: None,
+        };
+        drone.fill("mileage_km = 128");
+        assert_eq!(expected_drone, drone);
+    }
 }
