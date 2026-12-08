@@ -1,3 +1,5 @@
+use std::ops::Add;
+
 use crate::data_structure::{common, device_status, drone, rover, record};
 
 //move to something like data_structure helpers? -> but the actual parsing is done here, so parsing helpers?
@@ -39,13 +41,29 @@ pub fn get_entry_data_str(line: &str) -> Option<String> {
 
     //check for string
     //TODO check for number of " it should be 2
-    let mut it_data= last.split('"');
-    let _first = it_data.next();
-    let second = it_data.next();
-    match second {
-        Some(d) => return Some(d.to_string()),
-        None => None
+    let mut parts :Vec<&str>= last.split('"').collect();
+    println!("parts is {:#?}", parts);
+    //Expect at least 3 parts for two "
+    if parts.len() < 3 {
+        return None
     }
+
+    //Remove the first and the last part
+    parts.pop();
+    parts.remove(0);
+    let mut value: String = "".to_string();
+
+    //add the missing " back in
+    for (i, part) in parts.iter().enumerate() {
+        value.push_str(part);
+        //stop one early
+        if i == parts.len()-1 {
+            break;
+        }
+        value.push('"');
+    }
+
+    return Some(value);
 }
 
 pub fn get_field_name(line: &str) -> String {
@@ -74,8 +92,12 @@ pub fn extract_records(record: &str) -> Result<record::Record, String> {
     let mut device_id: String = "".to_string();
 
     for each in record.split("\n") {
-        //println!("line: {:#?}", each);   
-        
+        //println!("line: {:#?}", each);    
+        if each.trim().starts_with(';') {
+            //ignore comments
+            continue;
+        }
+
         if each.contains("BEGIN DEVICE") {
             device_id = each.to_string().split_off(12);
             device_id = get_entry_data_str(&device_id).unwrap();
@@ -95,7 +117,7 @@ pub fn extract_records(record: &str) -> Result<record::Record, String> {
             drone_flag = false;
         } else {
             if common_flag {
-                println!("The splitted line is {:#?}",each);
+                //println!("The splitted line is {:#?}",each);
                 //make sure to only write in empty fields, do not override if multiple entries found
                 //once fill returns Error, report it back, abort this record (return)
                 common.fill(each);
@@ -132,60 +154,125 @@ pub fn extract_records(record: &str) -> Result<record::Record, String> {
 //################
 //### UNITTEST ###
 //################
-//cmd: cargo test tsv::parse::tests -- --nocapture
-#[test]
-fn working_record_drone() {
-    assert_eq!(extract_records(r#"BEGIN DEVICE "dr-001"
-  COMMON
+//cmd: cargo test parser::parse::tests -- --nocapture
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::data_structure::{common, device_status, drone, rover};
+
+    #[test]
+    fn working_record_drone() {
+        assert_eq!(extract_records(r#"BEGIN DEVICE "dr-001"
+COMMON
     name = "Northwind"
     manufacturer = "FERROS Demo"
     serial_number = "D-1001"
     status = "available"
-  DRONE
+DRONE
     model = "Surveyor"
     battery_capacity_mah = 6000
     flight_hours = 42.5
 END DEVICE"#).unwrap(),
-        record::Record { 
-            id: Some("dr-001".to_string()), 
-            common: Some(common::Common { 
-                name: Some("Northwind".to_string()), 
-                manufacturer: Some("FERROS Demo".to_string()), 
-                serial_number: Some("D-1001".to_string()), 
-                status: Some(device_status::Status::Available) }),
-            device: Some(record::DeviceType::Drone(
-                drone::Drone { 
-                    model: Some("Surveyor".to_string()), 
-                    battery_capacity_mah: Some(6000), 
-                    flight_hours: Some(42.5) }))
-        });
-}
+            record::Record { 
+                id: Some("dr-001".to_string()), 
+                common: Some(common::Common { 
+                    name: Some("Northwind".to_string()), 
+                    manufacturer: Some("FERROS Demo".to_string()), 
+                    serial_number: Some("D-1001".to_string()), 
+                    status: Some(device_status::Status::Available) }),
+                device: Some(record::DeviceType::Drone(
+                    drone::Drone { 
+                        model: Some("Surveyor".to_string()), 
+                        battery_capacity_mah: Some(6000), 
+                        flight_hours: Some(42.5) }))
+            });
+    }
 
-#[test]
-fn working_record_rover() {
-    assert_eq!(extract_records(r#"BEGIN DEVICE "rv-001"
-  COMMON
+    #[test]
+    fn working_record_rover() {
+        assert_eq!(extract_records(r#"BEGIN DEVICE "rv-001"
+COMMON
     name = "Pebble"
     manufacturer = "FERROS Demo"
     serial_number = "G-2001"
     status = "maintenance"
-  ROVER
+ROVER
     drive_type = "tracks"
     mileage_km = 128
     operating_hours = 64
 END DEVICE"#).unwrap(),
-    record::Record { 
-        id: Some("rv-001".to_string()), 
-        common: Some(common::Common { 
-            name: Some("Pebble".to_string()), 
-            manufacturer: Some("FERROS Demo".to_string()), 
-            serial_number: Some("G-2001".to_string()), 
-            status: Some(device_status::Status::Maintenance) }), 
-        device: Some(record::DeviceType::Rover(
-            rover::Rover { 
-                drive_type: Some("tracks".to_string()), 
-                mileage_km: Some(128), 
-                operating_hours: Some(64) })) }
-);
+        record::Record { 
+            id: Some("rv-001".to_string()), 
+            common: Some(common::Common { 
+                name: Some("Pebble".to_string()), 
+                manufacturer: Some("FERROS Demo".to_string()), 
+                serial_number: Some("G-2001".to_string()), 
+                status: Some(device_status::Status::Maintenance) }), 
+            device: Some(record::DeviceType::Rover(
+                rover::Rover { 
+                    drive_type: Some("tracks".to_string()), 
+                    mileage_km: Some(128), 
+                    operating_hours: Some(64) })) }
+        );
+    }
+
+    #[test]
+    fn working_record_comment() {
+        assert_eq!(extract_records(r#"BEGIN DEVICE "rv-001"
+COMMON
+    name = "Pebble"
+    manufacturer = "FERROS Demo"
+    ;manufacturer = "this is a comment"
+    thisIsSomeOtherNonsense = "this is a comment"
+    serial_number = "G-2001"
+    status = "maintenance"
+ROVER
+    drive_type = "tracks"
+    mileage_km = 128
+    operating_hours = 64
+END DEVICE"#).unwrap(),
+        record::Record { 
+            id: Some("rv-001".to_string()), 
+            common: Some(common::Common { 
+                name: Some("Pebble".to_string()), 
+                manufacturer: Some("FERROS Demo".to_string()), 
+                serial_number: Some("G-2001".to_string()), 
+                status: Some(device_status::Status::Maintenance) }), 
+            device: Some(record::DeviceType::Rover(
+                rover::Rover { 
+                    drive_type: Some("tracks".to_string()), 
+                    mileage_km: Some(128), 
+                    operating_hours: Some(64) })) }
+        );
+    }
+
+    #[test]
+    fn working_record_with_quote() {
+        assert_eq!(extract_records(r#"BEGIN DEVICE "rv-001"
+COMMON
+    name = "Pebble"
+    manufacturer = "FERROS "Demo""
+    thisIsSomeOtherNonsense = "this is a comment"
+    serial_number = "G-2001"
+    status = "maintenance"
+ROVER
+    drive_type = "tracks"
+    mileage_km = 128
+    operating_hours = 64
+END DEVICE"#).unwrap(),
+        record::Record { 
+            id: Some("rv-001".to_string()), 
+            common: Some(common::Common { 
+                name: Some("Pebble".to_string()), 
+                manufacturer: Some(r#"FERROS "Demo""#.to_string()), 
+                serial_number: Some("G-2001".to_string()), 
+                status: Some(device_status::Status::Maintenance) }), 
+            device: Some(record::DeviceType::Rover(
+                rover::Rover { 
+                    drive_type: Some("tracks".to_string()), 
+                    mileage_km: Some(128), 
+                    operating_hours: Some(64) })) }
+        );
+    }
 }
 
