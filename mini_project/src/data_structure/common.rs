@@ -28,3 +28,91 @@ impl Common {
         }
     }
 }
+
+
+//################
+//### UNITTEST ###
+//################
+//cmd: cargo test data_structure::common::tests -- --nocapture
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn fill_name() {
+        let mut common: Common = Common::new();
+        let expected_common: Common = Common {
+            name: Some("Pebble".to_string()),
+            manufacturer: None,
+            serial_number: None,
+            status: None,
+        };
+        common.fill("    name = \"Pebble\"");
+        assert_eq!(expected_common, common);
+    }
+
+    #[test]
+    fn fill_manufacturer() {
+        let mut common: Common = Common::new();
+        let expected_common: Common = Common {
+            name: None,
+            manufacturer: Some("FERROS Demo".to_string()),
+            serial_number: None,
+            status: None,
+        };
+        common.fill("manufacturer = \"FERROS Demo\"");
+        assert_eq!(expected_common, common);
+    }
+
+    #[test]
+    fn fill_operating_hours() {
+        let mut common: Common = Common::new();
+        let expected_common: Common = Common {
+            name: None,
+            manufacturer: None,
+            serial_number: Some("G-2001".to_string()),
+            status: None,
+        };
+        common.fill("serial_number = \"G-2001\"");
+        assert_eq!(expected_common, common);
+    }
+
+    #[test]
+    fn fill_status() {
+        let mut common: Common = Common::new();
+        let expected_common: Common = Common {
+            name: None,
+            manufacturer: None,
+            serial_number: None,
+            status: Some(device_status::Status::Maintenance),
+        };
+        common.fill("status = \"maintenance\"");
+        assert_eq!(expected_common, common);
+    }
+
+    #[test]
+    fn fill_fail_empty_string() {
+        let mut common: Common = Common::new();
+        let expected_common: Common = Common {
+            name: None,
+            manufacturer: None,
+            serial_number: None,
+            status: None,
+        };
+        common.fill("");
+        assert_eq!(expected_common, common);
+    }
+
+    #[test]
+    fn fill_fail() {
+        let mut common: Common = Common::new();
+        let expected_common: Common = Common {
+            name: None,
+            manufacturer: None,
+            serial_number: None,
+            status: None,
+        };
+        common.fill("flight_hours = 42.5");
+        assert_eq!(expected_common, common);
+    }
+}

@@ -16,6 +16,7 @@ impl Status{
 
     pub fn from_string(input: &str) -> Option<Self> {
         match input {
+            //Better checking, be more restrictive
             input if input.contains("available") => Some(Status::Available),
             input if input.contains("maintenance") => Some(Status::Maintenance),
             input if input.contains("retired") => Some(Status::Retired),
@@ -75,5 +76,25 @@ mod tests {
     #[test]
     fn retired_fail_available() {
         assert_ne!("available", Status::as_string(&Status::Retired));
+    }
+
+    #[test]
+    fn available_pass_from_string() {
+        assert_eq!(Status::Available, Status::from_string("status = \"available\"").unwrap());
+    }
+
+    #[test]
+    fn maintenance_pass_from_string() {
+        assert_eq!(Status::Maintenance, Status::from_string("status = \"maintenance\"").unwrap());
+    }
+
+    #[test]
+    fn retired_pass_from_string() {
+        assert_eq!(Status::Retired, Status::from_string("status = \"retired\"").unwrap());
+    }
+
+    #[test]
+    fn invalid_input_from_string() {
+        assert_eq!(None, Status::from_string("status = "));
     }
 }
