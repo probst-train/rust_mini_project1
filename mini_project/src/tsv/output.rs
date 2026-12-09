@@ -20,10 +20,26 @@ pub fn get_records_list_as_buffer(
         // let id = &record.id.clone().unwrap_or(String::from(""));
         let id = &record.id.as_deref().unwrap_or("");
         let mut device_type = "";
-        let name = record.common.as_ref().and_then(|common| common.name.as_deref()).unwrap_or("");
-        let manufactorer = record.common.as_ref().and_then(|common| common.manufacturer.as_deref()).unwrap_or("");
-        let serial_number = record.common.as_ref().and_then(|common|common.serial_number.as_deref()).unwrap_or("");
-        let status = record.common.as_ref().and_then(|common|common.status.as_ref()).map_or("", |v| v.as_string());
+        let name = record
+            .common
+            .as_ref()
+            .and_then(|common| common.name.as_deref())
+            .unwrap_or("");
+        let manufactorer = record
+            .common
+            .as_ref()
+            .and_then(|common| common.manufacturer.as_deref())
+            .unwrap_or("");
+        let serial_number = record
+            .common
+            .as_ref()
+            .and_then(|common| common.serial_number.as_deref())
+            .unwrap_or("");
+        let status = record
+            .common
+            .as_ref()
+            .and_then(|common| common.status.as_ref())
+            .map_or("", |v| v.as_string());
         let mut model = "";
         let mut battery_capacity_mah = String::from("");
         let mut flight_hours = String::from("");
@@ -34,15 +50,27 @@ pub fn get_records_list_as_buffer(
         match &record.device {
             Some(record::DeviceType::Drone(drone)) => {
                 device_type = "Drone";
-                model = drone.model.as_ref().map_or("",|v|v);
-                battery_capacity_mah = drone.battery_capacity_mah.as_ref().map_or(String::from(""), |v| v.to_string());
-                flight_hours = drone.flight_hours.as_ref().map_or(String::from(""),|v| v.to_string());
+                model = drone.model.as_ref().map_or("", |v| v);
+                battery_capacity_mah = drone
+                    .battery_capacity_mah
+                    .as_ref()
+                    .map_or(String::from(""), |v| v.to_string());
+                flight_hours = drone
+                    .flight_hours
+                    .as_ref()
+                    .map_or(String::from(""), |v| v.to_string());
             }
             Some(record::DeviceType::Rover(rover)) => {
                 device_type = "Rover";
                 drive_type = rover.drive_type.as_ref().map_or("", |v| v);
-                mileage_km = rover.mileage_km.as_ref().map_or(String::from(""), |v| v.to_string());
-                operating_hours = rover.operating_hours.as_ref().map_or(String::from(""), |v| v.to_string());
+                mileage_km = rover
+                    .mileage_km
+                    .as_ref()
+                    .map_or(String::from(""), |v| v.to_string());
+                operating_hours = rover
+                    .operating_hours
+                    .as_ref()
+                    .map_or(String::from(""), |v| v.to_string());
             }
             None => {}
         }

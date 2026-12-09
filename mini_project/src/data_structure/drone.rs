@@ -7,7 +7,7 @@ pub struct Drone {
     pub flight_hours: Option<f64>,
 }
 
-impl Drone { 
+impl Drone {
     pub fn new() -> Self {
         Drone {
             model: None,
@@ -19,8 +19,12 @@ impl Drone {
         let field_name: String = parse::get_field_name(input);
         match input {
             input if field_name.contains("model") => self.model = parse::get_entry_data_str(input), //cut start of
-            input if field_name.contains("battery_capacity_mah") => self.battery_capacity_mah = parse::get_entry_data_int(input),
-            input if field_name.contains("flight_hours") => self.flight_hours = parse::get_entry_data_float(input),
+            input if field_name.contains("battery_capacity_mah") => {
+                self.battery_capacity_mah = parse::get_entry_data_int(input)
+            }
+            input if field_name.contains("flight_hours") => {
+                self.flight_hours = parse::get_entry_data_float(input)
+            }
             _ => (),
         }
     }

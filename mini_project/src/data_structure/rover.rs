@@ -7,7 +7,7 @@ pub struct Rover {
     pub operating_hours: Option<u32>,
 }
 
-impl Rover { 
+impl Rover {
     pub fn new() -> Self {
         Rover {
             drive_type: None,
@@ -18,9 +18,15 @@ impl Rover {
     pub fn fill(&mut self, input: &str) {
         let field_name: String = parse::get_field_name(input);
         match input {
-            input if field_name.contains("drive_type") => self.drive_type = parse::get_entry_data_str(input),
-            input if field_name.contains("mileage_km") => self.mileage_km = parse::get_entry_data_int(input),
-            input if field_name.contains("operating_hours") => self.operating_hours = parse::get_entry_data_int(input),
+            input if field_name.contains("drive_type") => {
+                self.drive_type = parse::get_entry_data_str(input)
+            }
+            input if field_name.contains("mileage_km") => {
+                self.mileage_km = parse::get_entry_data_int(input)
+            }
+            input if field_name.contains("operating_hours") => {
+                self.operating_hours = parse::get_entry_data_int(input)
+            }
             _ => (),
         }
     }

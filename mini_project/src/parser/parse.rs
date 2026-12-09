@@ -1,6 +1,6 @@
 use std::ops::Add;
 
-use crate::data_structure::{common, device_status, drone, rover, record};
+use crate::data_structure::{common, device_status, drone, record, rover};
 
 //move to something like data_structure helpers? -> but the actual parsing is done here, so parsing helpers?
 //lots of parsing special cases need to be handled here
@@ -15,7 +15,7 @@ pub fn get_entry_data_int(line: &str) -> Option<u32> {
         Ok(v) => return Some(v),
         Err(e) => {
             eprint!("Received Error while parsing number: {e}");
-            return None
+            return None;
         }
     }
 }
@@ -30,7 +30,7 @@ pub fn get_entry_data_float(line: &str) -> Option<f64> {
         Ok(v) => return Some(v),
         Err(e) => {
             eprint!("Received Error while parsing number: {e}");
-            return None
+            return None;
         }
     }
 }
@@ -41,11 +41,11 @@ pub fn get_entry_data_str(line: &str) -> Option<String> {
 
     //check for string
     //TODO check for number of " it should be 2
-    let mut parts :Vec<&str>= last.split('"').collect();
+    let mut parts: Vec<&str> = last.split('"').collect();
     println!("parts is {:#?}", parts);
     //Expect at least 3 parts for two "
     if parts.len() < 3 {
-        return None
+        return None;
     }
 
     //Remove the first and the last part
@@ -57,7 +57,7 @@ pub fn get_entry_data_str(line: &str) -> Option<String> {
     for (i, part) in parts.iter().enumerate() {
         value.push_str(part);
         //stop one early
-        if i == parts.len()-1 {
+        if i == parts.len() - 1 {
             break;
         }
         value.push('"');
@@ -75,11 +75,9 @@ pub fn get_field_name(line: &str) -> String {
     let first = it.next();
     match first {
         Some(s) => return s.trim().to_string(),
-        None => return "".to_string()
+        None => return "".to_string(),
     }
 }
-
-
 
 pub fn extract_records(record: &str) -> Result<record::Record, String> {
     let mut common_flag: bool = false;
@@ -92,7 +90,7 @@ pub fn extract_records(record: &str) -> Result<record::Record, String> {
     let mut device_id: String = "".to_string();
 
     for each in record.split("\n") {
-        //println!("line: {:#?}", each);    
+        //println!("line: {:#?}", each);
         if each.trim().starts_with(';') {
             //ignore comments
             continue;
@@ -121,11 +119,9 @@ pub fn extract_records(record: &str) -> Result<record::Record, String> {
                 //make sure to only write in empty fields, do not override if multiple entries found
                 //once fill returns Error, report it back, abort this record (return)
                 common.fill(each);
-            } 
-            else if drone_flag {
+            } else if drone_flag {
                 drone.fill(each);
-            } 
-            else if rover_flag {
+            } else if rover_flag {
                 rover.fill(each);
             }
         }
@@ -135,7 +131,7 @@ pub fn extract_records(record: &str) -> Result<record::Record, String> {
     println!("{:#?}", rover);
     println!("{:#?}", drone);
     */
-    
+
     let device: record::DeviceType;
 
     if rover_flag {
@@ -145,10 +141,13 @@ pub fn extract_records(record: &str) -> Result<record::Record, String> {
     } else {
         return Err("did not find Drone or Rover, abort parsing".to_string());
     }
-    let record: record::Record = record::Record { id: Some(device_id), common: Some(common), device: Some(device) };
+    let record: record::Record = record::Record {
+        id: Some(device_id),
+        common: Some(common),
+        device: Some(device),
+    };
     //println!("parsed record is: {:?}", record);
     return Ok(record);
-
 }
 
 //################
@@ -162,7 +161,9 @@ mod tests {
 
     #[test]
     fn working_record_drone() {
-        assert_eq!(extract_records(r#"BEGIN DEVICE "dr-001"
+        assert_eq!(
+            extract_records(
+                r#"BEGIN DEVICE "dr-001"
 COMMON
     name = "Northwind"
     manufacturer = "FERROS Demo"
@@ -172,25 +173,31 @@ DRONE
     model = "Surveyor"
     battery_capacity_mah = 6000
     flight_hours = 42.5
-END DEVICE"#).unwrap(),
-            record::Record { 
-                id: Some("dr-001".to_string()), 
-                common: Some(common::Common { 
-                    name: Some("Northwind".to_string()), 
-                    manufacturer: Some("FERROS Demo".to_string()), 
-                    serial_number: Some("D-1001".to_string()), 
-                    status: Some(device_status::Status::Available) }),
-                device: Some(record::DeviceType::Drone(
-                    drone::Drone { 
-                        model: Some("Surveyor".to_string()), 
-                        battery_capacity_mah: Some(6000), 
-                        flight_hours: Some(42.5) }))
-            });
+END DEVICE"#
+            )
+            .unwrap(),
+            record::Record {
+                id: Some("dr-001".to_string()),
+                common: Some(common::Common {
+                    name: Some("Northwind".to_string()),
+                    manufacturer: Some("FERROS Demo".to_string()),
+                    serial_number: Some("D-1001".to_string()),
+                    status: Some(device_status::Status::Available)
+                }),
+                device: Some(record::DeviceType::Drone(drone::Drone {
+                    model: Some("Surveyor".to_string()),
+                    battery_capacity_mah: Some(6000),
+                    flight_hours: Some(42.5)
+                }))
+            }
+        );
     }
 
     #[test]
     fn working_record_rover() {
-        assert_eq!(extract_records(r#"BEGIN DEVICE "rv-001"
+        assert_eq!(
+            extract_records(
+                r#"BEGIN DEVICE "rv-001"
 COMMON
     name = "Pebble"
     manufacturer = "FERROS Demo"
@@ -200,25 +207,31 @@ ROVER
     drive_type = "tracks"
     mileage_km = 128
     operating_hours = 64
-END DEVICE"#).unwrap(),
-        record::Record { 
-            id: Some("rv-001".to_string()), 
-            common: Some(common::Common { 
-                name: Some("Pebble".to_string()), 
-                manufacturer: Some("FERROS Demo".to_string()), 
-                serial_number: Some("G-2001".to_string()), 
-                status: Some(device_status::Status::Maintenance) }), 
-            device: Some(record::DeviceType::Rover(
-                rover::Rover { 
-                    drive_type: Some("tracks".to_string()), 
-                    mileage_km: Some(128), 
-                    operating_hours: Some(64) })) }
+END DEVICE"#
+            )
+            .unwrap(),
+            record::Record {
+                id: Some("rv-001".to_string()),
+                common: Some(common::Common {
+                    name: Some("Pebble".to_string()),
+                    manufacturer: Some("FERROS Demo".to_string()),
+                    serial_number: Some("G-2001".to_string()),
+                    status: Some(device_status::Status::Maintenance)
+                }),
+                device: Some(record::DeviceType::Rover(rover::Rover {
+                    drive_type: Some("tracks".to_string()),
+                    mileage_km: Some(128),
+                    operating_hours: Some(64)
+                }))
+            }
         );
     }
 
     #[test]
     fn working_record_comment() {
-        assert_eq!(extract_records(r#"BEGIN DEVICE "rv-001"
+        assert_eq!(
+            extract_records(
+                r#"BEGIN DEVICE "rv-001"
 COMMON
     name = "Pebble"
     manufacturer = "FERROS Demo"
@@ -230,25 +243,31 @@ ROVER
     drive_type = "tracks"
     mileage_km = 128
     operating_hours = 64
-END DEVICE"#).unwrap(),
-        record::Record { 
-            id: Some("rv-001".to_string()), 
-            common: Some(common::Common { 
-                name: Some("Pebble".to_string()), 
-                manufacturer: Some("FERROS Demo".to_string()), 
-                serial_number: Some("G-2001".to_string()), 
-                status: Some(device_status::Status::Maintenance) }), 
-            device: Some(record::DeviceType::Rover(
-                rover::Rover { 
-                    drive_type: Some("tracks".to_string()), 
-                    mileage_km: Some(128), 
-                    operating_hours: Some(64) })) }
+END DEVICE"#
+            )
+            .unwrap(),
+            record::Record {
+                id: Some("rv-001".to_string()),
+                common: Some(common::Common {
+                    name: Some("Pebble".to_string()),
+                    manufacturer: Some("FERROS Demo".to_string()),
+                    serial_number: Some("G-2001".to_string()),
+                    status: Some(device_status::Status::Maintenance)
+                }),
+                device: Some(record::DeviceType::Rover(rover::Rover {
+                    drive_type: Some("tracks".to_string()),
+                    mileage_km: Some(128),
+                    operating_hours: Some(64)
+                }))
+            }
         );
     }
 
     #[test]
     fn working_record_with_quote() {
-        assert_eq!(extract_records(r#"BEGIN DEVICE "rv-001"
+        assert_eq!(
+            extract_records(
+                r#"BEGIN DEVICE "rv-001"
 COMMON
     name = "Pebble"
     manufacturer = "FERROS "Demo""
@@ -259,20 +278,23 @@ ROVER
     drive_type = "tracks"
     mileage_km = 128
     operating_hours = 64
-END DEVICE"#).unwrap(),
-        record::Record { 
-            id: Some("rv-001".to_string()), 
-            common: Some(common::Common { 
-                name: Some("Pebble".to_string()), 
-                manufacturer: Some(r#"FERROS "Demo""#.to_string()), 
-                serial_number: Some("G-2001".to_string()), 
-                status: Some(device_status::Status::Maintenance) }), 
-            device: Some(record::DeviceType::Rover(
-                rover::Rover { 
-                    drive_type: Some("tracks".to_string()), 
-                    mileage_km: Some(128), 
-                    operating_hours: Some(64) })) }
+END DEVICE"#
+            )
+            .unwrap(),
+            record::Record {
+                id: Some("rv-001".to_string()),
+                common: Some(common::Common {
+                    name: Some("Pebble".to_string()),
+                    manufacturer: Some(r#"FERROS "Demo""#.to_string()),
+                    serial_number: Some("G-2001".to_string()),
+                    status: Some(device_status::Status::Maintenance)
+                }),
+                device: Some(record::DeviceType::Rover(rover::Rover {
+                    drive_type: Some("tracks".to_string()),
+                    mileage_km: Some(128),
+                    operating_hours: Some(64)
+                }))
+            }
         );
     }
 }
-

@@ -5,7 +5,7 @@ pub enum Status {
     Retired = 3,
 }
 
-impl Status{
+impl Status {
     pub fn as_string(&self) -> &'static str {
         match self {
             Status::Available => "available",
@@ -20,7 +20,7 @@ impl Status{
             input if input.contains("available") => Some(Status::Available),
             input if input.contains("maintenance") => Some(Status::Maintenance),
             input if input.contains("retired") => Some(Status::Retired),
-            _ => None
+            _ => None,
         }
     }
 }
@@ -80,17 +80,26 @@ mod tests {
 
     #[test]
     fn available_pass_from_string() {
-        assert_eq!(Status::Available, Status::from_string("status = \"available\"").unwrap());
+        assert_eq!(
+            Status::Available,
+            Status::from_string("status = \"available\"").unwrap()
+        );
     }
 
     #[test]
     fn maintenance_pass_from_string() {
-        assert_eq!(Status::Maintenance, Status::from_string("status = \"maintenance\"").unwrap());
+        assert_eq!(
+            Status::Maintenance,
+            Status::from_string("status = \"maintenance\"").unwrap()
+        );
     }
 
     #[test]
     fn retired_pass_from_string() {
-        assert_eq!(Status::Retired, Status::from_string("status = \"retired\"").unwrap());
+        assert_eq!(
+            Status::Retired,
+            Status::from_string("status = \"retired\"").unwrap()
+        );
     }
 
     #[test]
