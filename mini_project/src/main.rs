@@ -31,7 +31,8 @@ fn main() -> ExitCode {
         Err(err) => {
             eprintln!("{err}");
             errors.push(Box::new(err));
-            return ExitCode::FAILURE;}, // We can not return Success
+            return ExitCode::FAILURE;
+        } // We can not return Success
     };
 
     /* ToDo - Eduardo
@@ -45,7 +46,7 @@ fn main() -> ExitCode {
 
     println!("Files are: {:#?}", res);
 
-    let mut records:Vec<record::Record> = Vec::new(); 
+    let mut records: Vec<record::Record> = Vec::new();
 
     /* ToDo - Eduardo
     - Read .crab files
@@ -57,7 +58,7 @@ fn main() -> ExitCode {
     match res {
         Ok(value) => {
             for file in value {
-                match  check_files(&file) {
+                match check_files(&file) {
                     Ok(r) => records = r,
                     Err(err) => errors.push(Box::new(err)),
                 }
@@ -69,7 +70,6 @@ fn main() -> ExitCode {
         Err(e) => {
             eprintln!("There was an issue with the folder {folder} , {}", e);
             errors.push(Box::new(e));
-            
         }
     }
 
@@ -156,10 +156,10 @@ fn main() -> ExitCode {
     - Read error list and return value in main function
     */
     // dummy erros can be deleted after full implementation
-    errors.push(Box::new(std::io::Error::from(
-        std::io::ErrorKind::AlreadyExists,
-    )));
-    errors.push(Box::new(std::io::Error::from(std::io::ErrorKind::NotFound)));
+    // errors.push(Box::new(std::io::Error::from(
+    //     std::io::ErrorKind::AlreadyExists,
+    // )));
+    // errors.push(Box::new(std::io::Error::from(std::io::ErrorKind::NotFound)));
 
     if !errors.is_empty() {
         let mut err_output_buffer: Vec<u8> = Vec::new();

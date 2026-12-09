@@ -9,13 +9,13 @@ pub struct Common {
     pub status: Option<device_status::Status>,
 }
 
-impl Common { 
+impl Common {
     pub fn new() -> Self {
         Common {
             name: None,
             manufacturer: None,
             serial_number: None,
-            status: None
+            status: None,
         }
     }
     //refatctor fill function to return Err
@@ -25,14 +25,20 @@ impl Common {
         match input {
             //search for = and make exact match instead of contains
             input if field_name.eq("name") => self.name = parse::get_entry_data_str(input),
-            input if field_name.eq("manufacturer") => self.manufacturer = parse::get_entry_data_str(input),
-            input if field_name.eq("serial_number") => self.serial_number = parse::get_entry_data_str(input),
-            input if field_name.eq("status") => self.status = device_status::Status::from_string(&parse::get_entry_data_str(input).unwrap()),
+            input if field_name.eq("manufacturer") => {
+                self.manufacturer = parse::get_entry_data_str(input)
+            }
+            input if field_name.eq("serial_number") => {
+                self.serial_number = parse::get_entry_data_str(input)
+            }
+            input if field_name.eq("status") => {
+                self.status =
+                    device_status::Status::from_string(&parse::get_entry_data_str(input).unwrap())
+            }
             _ => (),
         }
     }
 }
-
 
 //################
 //### UNITTEST ###

@@ -1,12 +1,13 @@
+
 use std::env;
 use std::fs;
 use std::io;
 use std::io::ErrorKind;
 use std::path::Path;
 
+use crate::Error;
 use crate::data_structure::record::Record;
 use crate::parser::parse::*;
-use crate::Error;
 
 /// Function gets the folder path from the first cli argument.
 ///
@@ -24,8 +25,7 @@ pub fn get_folder_from_parameter() -> Result<String, std::io::Error> {
             let full_path = exe_path.join(folder);
             println!("The current exec path is {:#?}", full_path);
             Ok(full_path.display().to_string()) //Converting Pathbuf to String 
-        
-        },
+        }
         None => Err(std::io::Error::new(
             std::io::ErrorKind::InvalidInput,
             "Usage: cargo run -- <folder>",
@@ -39,9 +39,11 @@ pub fn get_folder_from_parameter() -> Result<String, std::io::Error> {
 ///
 /// Errors: it returns an error if the path can't be read or if file contaisn an invalid character
 ///
-pub fn visit_folder(dir: &Path, 
-    container: &mut Vec<String>, 
-    errors: &mut Vec<Box<dyn Error>>) -> io::Result<Vec<String>> {
+pub fn visit_folder(
+    dir: &Path,
+    container: &mut Vec<String>,
+    errors: &mut Vec<Box<dyn Error>>,
+) -> io::Result<Vec<String>> {
     // let entries = fs::read_dir(dir)?
     for entry in fs::read_dir(dir)
         .map_err(|e| io::Error::new(e.kind(), format!("cannot read {:?}: {}", dir, e)))?
@@ -54,25 +56,26 @@ pub fn visit_folder(dir: &Path,
                 eprintln!("Skipping folder {:?}: {}", path, err);
                 errors.push(Box::new(err));
             }
-            //This is a file case
-            } else {
-                let found_file = match path.into_os_string().into_string() {
-                    Ok(file) => file,
-                    Err(os) => {
-                        errors.push(Box::new(io::Error::new(
-                            ErrorKind::InvalidData,
-                            format!("non-UTF-8 path: {:?}", os),
-                        )));
-                        continue;
-                    }
-                };
-            if found_file.contains(".crab"){
+        //This is a file case
+        } else {
+            let found_file = match path.into_os_string().into_string() {
+                Ok(file) => file,
+                Err(os) => {
+                    errors.push(Box::new(io::Error::new(
+                        ErrorKind::InvalidData,
+                        format!("non-UTF-8 path: {:?}", os),
+                    )));
+                    continue;
+                }
+            };
+            if found_file.contains(".crab") {
                 container.push(found_file);
+            } else {
+                errors.push(Box::new(io::Error::new(
+                    ErrorKind::InvalidFilename,
+                    format!("non-CRAB file: {:?}", found_file),
+                )));
             }
-            else {errors.push(Box::new(io::Error::new(
-                            ErrorKind::InvalidFilename,
-                            format!("non-CRAB file: {:?}",found_file),
-                        )));}
         }
     }
     Ok(container
@@ -128,8 +131,8 @@ pub fn parse_string_content(content: String) -> Result<Vec<Record>, io::Error> {
         occurrences_begin, occurrences_end
     );
 
-    let mut records : Vec<Record> = Vec::new();
-    if occurrences_begin.len() == occurrences_end.len() { 
+    let mut records: Vec<Record> = Vec::new();
+    if occurrences_begin.len() == occurrences_end.len() {
         //println!("The vectors have the same size, Possible the sections can be extracted safely");
         // for (i,val) in  occurrences_begin.into_iter().enumerate() {
         //     extract_records(content[&occurrences_begin[i]..occurrences_end[i]]);
@@ -137,7 +140,7 @@ pub fn parse_string_content(content: String) -> Result<Vec<Record>, io::Error> {
         for (begin, end) in occurrences_begin.iter().zip(occurrences_end.iter()) {
             match extract_records(&content[*begin..*end]) {
                 Ok(r) => records.push(r),
-                Err(e) => eprintln!("{e}") //Erros have to be pushed: errors.push(e)
+                Err(e) => eprintln!("{e}"), //Erros have to be pushed: errors.push(e)
             }
         }
         return Ok(records);
@@ -146,19 +149,15 @@ pub fn parse_string_content(content: String) -> Result<Vec<Record>, io::Error> {
         //return Err("The begin vector contains more ocurrences".to_string());
         return Err(io::Error::new(
             ErrorKind::InvalidData,
-            format!(
-                "The begin vector contains more ocurrences"
-            ),
-        ))
+            format!("The begin vector contains more ocurrences"),
+        ));
     } else {
         println!("The end vector contains more ocurrences"); //We need to check if the extra END is at the begginign or at the end
         //return Err("The end vector contains more ocurrences".to_string());
         return Err(io::Error::new(
             ErrorKind::InvalidData,
-            format!(
-                "The end vector contains more ocurrences"
-            ),
-        ))
+            format!("The end vector contains more ocurrences"),
+        ));
     }
 }
 
@@ -169,36 +168,40 @@ mod tests {
 
     #[test]
     fn test_recursive_folder() {
-        //Assume the /export folder is one folder outside this package
-        let my_path = concat!(env!("CARGO_MANIFEST_DIR"), "/../export/recovered/"); //CARGO_MANIFEST_DIR points to the directory containing the Cargo.toml 
+        let my_path = Path::new(env!("CARGO_MANIFEST_DIR")).join("export/recovered");
         let mut paths: Vec<String> = Vec::new();
         let mut errors: Vec<Box<dyn Error>> = Vec::new();
 
-        let files = visit_folder(Path::new(my_path), &mut paths, &mut errors)
+        let mut files = visit_folder(&my_path, &mut paths, &mut errors)
             .expect("This expect allows me to bypass the Result format");
 
-        let expected = vec![
-            format!("{my_path}batch-03.crab"),
-            format!("{my_path}session.crab"),
-            format!("{my_path}batch-04.crab"),
-        ];
+        let mut expected: Vec<String> = ["batch-03.crab", "session.crab", "batch-04.crab"]
+            .iter()
+            .map(|file| my_path.join(file).display().to_string())
+            .collect();
 
+        files.sort();
+        expected.sort();
         assert_eq!(files, expected);
     }
 
     #[test]
     fn test_check_validity_invalid() {
-        let validation = check_files(&String::from(
-            "/Users/eduardo/Capgemini/Brigths/mini-project/rust_mini_project1/export/recovered/batch-03.crab",
-        ));
+        let invalid_file = Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("export/recovered/session.crab")
+            .display()
+            .to_string();
+        let validation = check_files(&invalid_file);
         assert!(!validation.is_ok());
     }
 
     #[test]
     fn test_check_validity_valid() {
-        let validation = check_files(&String::from(
-            "/Users/eduardo/Capgemini/Brigths/mini-project/rust_mini_project1/export/air/inventory-revised.crab",
-        ));
+        let valid_file = Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("examples/inventory.crab")
+            .display()
+            .to_string();
+        let validation = check_files(&valid_file);
         assert!(validation.is_ok());
     }
 }
