@@ -1,4 +1,4 @@
-use std::env;
+ use std::env;
 use std::fs;
 use std::io;
 use std::io::ErrorKind;
@@ -169,36 +169,44 @@ mod tests {
 
     #[test]
     fn test_recursive_folder() {
-        //Assume the /export folder is one folder outside this package
-        let my_path = concat!(env!("CARGO_MANIFEST_DIR"), "/../export/recovered/"); //CARGO_MANIFEST_DIR points to the directory containing the Cargo.toml 
+        let my_path = Path::new(env!("CARGO_MANIFEST_DIR")).join("export/recovered");
         let mut paths: Vec<String> = Vec::new();
         let mut errors: Vec<Box<dyn Error>> = Vec::new();
 
-        let files = visit_folder(Path::new(my_path), &mut paths, &mut errors)
+        let mut files = visit_folder(&my_path, &mut paths, &mut errors)
             .expect("This expect allows me to bypass the Result format");
 
-        let expected = vec![
-            format!("{my_path}batch-03.crab"),
-            format!("{my_path}session.crab"),
-            format!("{my_path}batch-04.crab"),
-        ];
+        let mut expected: Vec<String> = [
+            "batch-03.crab",
+            "session.crab",
+            "batch-04.crab",
+        ]
+        .iter()
+        .map(|file| my_path.join(file).display().to_string())
+        .collect();
 
+        files.sort();
+        expected.sort();
         assert_eq!(files, expected);
     }
 
     #[test]
     fn test_check_validity_invalid() {
-        let validation = check_files(&String::from(
-            "/Users/eduardo/Capgemini/Brigths/mini-project/rust_mini_project1/export/recovered/batch-03.crab",
-        ));
+        let invalid_file = Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("export/recovered/session.crab")
+            .display()
+            .to_string();
+        let validation = check_files(&invalid_file);
         assert!(!validation.is_ok());
     }
 
     #[test]
     fn test_check_validity_valid() {
-        let validation = check_files(&String::from(
-            "/Users/eduardo/Capgemini/Brigths/mini-project/rust_mini_project1/export/air/inventory-revised.crab",
-        ));
+        let valid_file = Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("examples/inventory.crab")
+            .display()
+            .to_string();
+        let validation = check_files(&valid_file);
         assert!(validation.is_ok());
     }
 }
