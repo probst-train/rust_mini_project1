@@ -156,10 +156,10 @@ fn main() -> ExitCode {
     - Read error list and return value in main function
     */
     // dummy erros can be deleted after full implementation
-    errors.push(Box::new(std::io::Error::from(
-        std::io::ErrorKind::AlreadyExists,
-    )));
-    errors.push(Box::new(std::io::Error::from(std::io::ErrorKind::NotFound)));
+    // errors.push(Box::new(std::io::Error::from(
+    //     std::io::ErrorKind::AlreadyExists,
+    // )));
+    // errors.push(Box::new(std::io::Error::from(std::io::ErrorKind::NotFound)));
 
     if !errors.is_empty() {
         let mut err_output_buffer: Vec<u8> = Vec::new();
