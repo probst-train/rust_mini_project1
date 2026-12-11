@@ -1,4 +1,5 @@
-use crate::parser::parse;
+use crate::parser::parse_helpers;
+use crate::parser::parse_helpers2;
 
 #[derive(Debug, PartialEq)]
 pub struct Drone {
@@ -16,14 +17,14 @@ impl Drone {
         }
     }
     pub fn fill(&mut self, input: &str) {
-        let field_name: String = parse::get_field_name(input);
+        let field_name: String = parse_helpers2::get_field_name(input);
         match input {
-            input if field_name.contains("model") => self.model = parse::get_entry_data_str(input), //cut start of
+            input if field_name.contains("model") => self.model = parse_helpers::get_entry_data_str(input), //cut start of
             input if field_name.contains("battery_capacity_mah") => {
-                self.battery_capacity_mah = parse::get_entry_data_int(input)
+                self.battery_capacity_mah = parse_helpers::get_entry_data_int(input)
             }
             input if field_name.contains("flight_hours") => {
-                self.flight_hours = parse::get_entry_data_float(input)
+                self.flight_hours = parse_helpers::get_entry_data_float(input)
             }
             _ => (),
         }
