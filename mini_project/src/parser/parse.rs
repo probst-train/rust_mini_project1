@@ -1,83 +1,6 @@
-use std::ops::Add;
-
 use crate::data_structure::{common, device_status, drone, record, rover};
 
-//move to something like data_structure helpers? -> but the actual parsing is done here, so parsing helpers?
-//lots of parsing special cases need to be handled here
-//get_entry_data could be rafactored to share more code
-pub fn get_entry_data_int(line: &str) -> Option<u32> {
-    //println!("trying to parse line to number: {}", line);
-    let it = line.split('=');
-    let last = it.last()?; // throw error, no = found
-
-    let number = last.trim().parse::<u32>();
-    match number {
-        Ok(v) => return Some(v),
-        Err(e) => {
-            eprint!("Received Error while parsing number: {e}");
-            return None;
-        }
-    }
-}
-
-pub fn get_entry_data_float(line: &str) -> Option<f64> {
-    //println!("trying to parse line to number: {}", line);
-    let it = line.split('=');
-    let last = it.last()?; // throw error, no = found
-
-    let number = last.trim().parse::<f64>();
-    match number {
-        Ok(v) => return Some(v),
-        Err(e) => {
-            eprint!("Received Error while parsing number: {e}");
-            return None;
-        }
-    }
-}
-
-pub fn get_entry_data_str(line: &str) -> Option<String> {
-    let it = line.split('=');
-    let last = it.last()?; // throw error, no = found
-
-    //check for string
-    //TODO check for number of " it should be 2
-    let mut parts: Vec<&str> = last.split('"').collect();
-    println!("parts is {:#?}", parts);
-    //Expect at least 3 parts for two "
-    if parts.len() < 3 {
-        return None;
-    }
-
-    //Remove the first and the last part
-    parts.pop();
-    parts.remove(0);
-    let mut value: String = "".to_string();
-
-    //add the missing " back in
-    for (i, part) in parts.iter().enumerate() {
-        value.push_str(part);
-        //stop one early
-        if i == parts.len() - 1 {
-            break;
-        }
-        value.push('"');
-    }
-
-    return Some(value);
-}
-
-pub fn get_field_name(line: &str) -> String {
-    /* TODO
-    Field names start with a-z and contain only a-z, 0-9, or underscores.
-    Spaces and tabs around the equals sign are optional. Each field has
-    exactly one value. */
-    let mut it = line.split('=');
-    let first = it.next();
-    match first {
-        Some(s) => return s.trim().to_string(),
-        None => return "".to_string(),
-    }
-}
+use crate::parser::parse_helpers;
 
 pub fn extract_records(record: &str) -> Result<record::Record, String> {
     let mut common_flag: bool = false;
@@ -98,7 +21,7 @@ pub fn extract_records(record: &str) -> Result<record::Record, String> {
 
         if each.contains("BEGIN DEVICE") {
             device_id = each.to_string().split_off(12);
-            device_id = get_entry_data_str(&device_id).unwrap();
+            device_id = parse_helpers::get_entry_data_str(&device_id).unwrap();
             //println!("device_id = {:#?}", device_id);
         } else if each.contains("COMMON") {
             //TODO  Section names cannot repeat within a record
@@ -124,6 +47,7 @@ pub fn extract_records(record: &str) -> Result<record::Record, String> {
             } else if rover_flag {
                 rover.fill(each);
             }
+            //if something else, check for error
         }
     }
     /*
