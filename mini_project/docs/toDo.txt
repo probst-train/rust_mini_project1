@@ -1,0 +1,17 @@
+=== MARKUS ===
+in TSV Output, falls struct == None => nicht ausgeben.
+get_entry_data_int
+get_entry_data_float
+ErrorVec schreiben
+Tests schreiben
+
+=== EDUARDO ===
+get_entry_data_str
+ErrorVec schreiben
+Tests schreiben
+
+=== HENDRIK ===
+get_field_name
+innerhalb von Record checken ob reihenfolge von rover und drone korrekt erfolgen.
+ErrorVec schreiben
+Tests schreiben
