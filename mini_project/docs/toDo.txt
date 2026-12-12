@@ -1,6 +1,6 @@
 === MARKUS ===
-in TSV Output, falls struct == None => nicht ausgeben.
-get_entry_data_int
+in TSV Output, falls struct == None => nicht ausgeben. ==> DONE
+get_entry_data_int ==> DONE
 get_entry_data_float
 ErrorVec schreiben
 Tests schreiben

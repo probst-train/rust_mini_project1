@@ -16,20 +16,26 @@ impl Rover {
             operating_hours: None,
         }
     }
-    pub fn fill(&mut self, input: &str) {
+
+    pub fn fill(&mut self, input: &str, errors: &mut Vec<Box<dyn std::error::Error>>) {
         let field_name: String = parse_helpers2::get_field_name(input);
         match input {
             input if field_name.contains("drive_type") => {
                 self.drive_type = parse_helpers::get_entry_data_str(input)
             }
             input if field_name.contains("mileage_km") => {
-                self.mileage_km = parse_helpers::get_entry_data_int(input)
+                self.mileage_km = parse_helpers::get_entry_data_int(input, errors)
             }
             input if field_name.contains("operating_hours") => {
-                self.operating_hours = parse_helpers::get_entry_data_int(input)
+                self.operating_hours = parse_helpers::get_entry_data_int(input, errors)
             }
             _ => (),
         }
+    }
+
+    //Return true if any member is None, else false
+    pub fn is_any_None(&self) -> bool {
+        self.drive_type.is_none() || self.mileage_km.is_none() || self.operating_hours.is_none()
     }
 }
 
@@ -49,7 +55,8 @@ mod tests {
             mileage_km: None,
             operating_hours: None,
         };
-        rover.fill("drive_type = \"tracks\"");
+        let mut errors = Vec::new();
+        rover.fill("drive_type = \"tracks\"", &mut errors);
         assert_eq!(expected_rover, rover);
     }
 
@@ -61,7 +68,8 @@ mod tests {
             mileage_km: Some(128),
             operating_hours: None,
         };
-        rover.fill("mileage_km = 128");
+        let mut errors = Vec::new();
+        rover.fill("mileage_km = 128", &mut errors);
         assert_eq!(expected_rover, rover);
     }
 
@@ -73,7 +81,8 @@ mod tests {
             mileage_km: None,
             operating_hours: Some(64),
         };
-        rover.fill("     operating_hours = 64");
+        let mut errors = Vec::new();
+        rover.fill("     operating_hours = 64", &mut errors);
         assert_eq!(expected_rover, rover);
     }
 
@@ -85,7 +94,8 @@ mod tests {
             mileage_km: None,
             operating_hours: None,
         };
-        rover.fill("");
+        let mut errors = Vec::new();
+        rover.fill("", &mut errors);
         assert_eq!(expected_rover, rover);
     }
 
@@ -97,7 +107,44 @@ mod tests {
             mileage_km: None,
             operating_hours: None,
         };
-        rover.fill("flight_hours = 42.5");
+        let mut errors = Vec::new();
+        rover.fill("flight_hours = 42.5", &mut errors);
         assert_eq!(expected_rover, rover);
+    }
+
+    #[test]
+    fn is_any_none_true() {
+        let mut rover = Rover::new();
+        let expected_result = true;
+
+        //=== all None ===
+        assert_eq!(rover.is_any_None(), expected_result);
+
+        //=== single member is NOT None ===
+        rover.drive_type = Some(String::from("Is not None"));
+        assert_eq!(rover.is_any_None(), expected_result);
+
+        rover.drive_type = None;
+        rover.mileage_km = Some(123u32);
+        assert_eq!(rover.is_any_None(), expected_result);
+
+        rover.mileage_km = None;
+        rover.operating_hours = Some(123u32);
+        assert_eq!(rover.is_any_None(), expected_result);
+
+        //=== Rover.milage_km is None ===
+        rover.drive_type = Some(String::from("Is not None"));
+        assert_eq!(rover.is_any_None(), expected_result);
+    }
+
+    #[test]
+    fn is_any_none_false() {
+        let mut rover = Rover::new();
+        let expected_result = false;
+
+        rover.drive_type = Some(String::from("Is not None"));
+        rover.mileage_km = Some(123u32);
+        rover.operating_hours = Some(123u32);
+        assert_eq!(rover.is_any_None(), expected_result);
     }
 }

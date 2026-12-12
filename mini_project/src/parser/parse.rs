@@ -2,7 +2,10 @@ use crate::data_structure::{common, device_status, drone, record, rover};
 
 use crate::parser::parse_helpers;
 
-pub fn extract_records(record: &str) -> Result<record::Record, String> {
+pub fn extract_records(
+    record: &str,
+    errors: &mut Vec<Box<dyn std::error::Error>>,
+) -> Result<record::Record, String> {
     let mut common_flag: bool = false;
     let mut drone_flag: bool = false;
     let mut rover_flag: bool = false;
@@ -43,9 +46,9 @@ pub fn extract_records(record: &str) -> Result<record::Record, String> {
                 //once fill returns Error, report it back, abort this record (return)
                 common.fill(each);
             } else if drone_flag {
-                drone.fill(each);
+                drone.fill(each, errors);
             } else if rover_flag {
-                rover.fill(each);
+                rover.fill(each, errors);
             }
             //if something else, check for error
         }
@@ -85,6 +88,7 @@ mod tests {
 
     #[test]
     fn working_record_drone() {
+        let mut errors = Vec::new();
         assert_eq!(
             extract_records(
                 r#"BEGIN DEVICE "dr-001"
@@ -97,7 +101,8 @@ DRONE
     model = "Surveyor"
     battery_capacity_mah = 6000
     flight_hours = 42.5
-END DEVICE"#
+END DEVICE"#,
+                &mut errors
             )
             .unwrap(),
             record::Record {
@@ -119,6 +124,7 @@ END DEVICE"#
 
     #[test]
     fn working_record_rover() {
+        let mut errors = Vec::new();
         assert_eq!(
             extract_records(
                 r#"BEGIN DEVICE "rv-001"
@@ -131,7 +137,8 @@ ROVER
     drive_type = "tracks"
     mileage_km = 128
     operating_hours = 64
-END DEVICE"#
+END DEVICE"#,
+                &mut errors
             )
             .unwrap(),
             record::Record {
@@ -153,6 +160,7 @@ END DEVICE"#
 
     #[test]
     fn working_record_comment() {
+        let mut errors = Vec::new();
         assert_eq!(
             extract_records(
                 r#"BEGIN DEVICE "rv-001"
@@ -167,7 +175,8 @@ ROVER
     drive_type = "tracks"
     mileage_km = 128
     operating_hours = 64
-END DEVICE"#
+END DEVICE"#,
+                &mut errors
             )
             .unwrap(),
             record::Record {
@@ -189,6 +198,7 @@ END DEVICE"#
 
     #[test]
     fn working_record_with_quote() {
+        let mut errors = Vec::new();
         assert_eq!(
             extract_records(
                 r#"BEGIN DEVICE "rv-001"
@@ -202,7 +212,8 @@ ROVER
     drive_type = "tracks"
     mileage_km = 128
     operating_hours = 64
-END DEVICE"#
+END DEVICE"#,
+                &mut errors
             )
             .unwrap(),
             record::Record {

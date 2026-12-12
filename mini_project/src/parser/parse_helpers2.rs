@@ -1,5 +1,3 @@
-
-
 pub fn get_field_name(line: &str) -> String {
     /* TODO
     Field names start with a-z and contain only a-z, 0-9, or underscores.

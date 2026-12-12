@@ -1,4 +1,3 @@
-
 use std::env;
 use std::fs;
 use std::io;
@@ -68,7 +67,7 @@ pub fn visit_folder(
                     continue;
                 }
             };
-            if found_file.contains(".crab") {
+            if found_file.ends_with(".crab") {
                 container.push(found_file);
             } else {
                 errors.push(Box::new(io::Error::new(
@@ -81,19 +80,22 @@ pub fn visit_folder(
     Ok(container
         .clone()
         .into_iter()
-        .filter(|x| x.contains(".crab")) //Does the .crab.bak file is an incorrect file?
-        .collect()) //Here I can't iterate through a mut vector so I clone the result to filter the vector
+        .filter(|x| x.ends_with(".crab"))
+        .collect())
 }
 
 /// Checks that the desired file contains a valid CRAB 1 and END EXPORT instructions
 /// Errors: Returns InvalidData if the validity words are not correct
-pub fn check_files(filepath: &String) -> Result<Vec<Record>, io::Error> {
+pub fn check_files(
+    filepath: &String,
+    errors: &mut Vec<Box<dyn Error>>,
+) -> Result<Vec<Record>, io::Error> {
     let lines = fs::read_to_string(Path::new(filepath));
     match lines {
         Ok(value) => {
             if value.contains("CRAB 1") && value.contains("END EXPORT") {
                 println!("The validity is correct");
-                parse_string_content(value)
+                parse_string_content(value, errors)
             } else {
                 eprintln!("The file does not contain a valid CRAB 1 file validity");
                 Err(io::Error::new(
@@ -115,7 +117,10 @@ pub fn check_files(filepath: &String) -> Result<Vec<Record>, io::Error> {
 /// Splits all the records inside the .crab file extracting only the String that needs to be read
 ///
 /// Records are found by pairing the BEGIN DEVICE and END DEVICE words inside the file, if a record does not start properly that input is ignored
-pub fn parse_string_content(content: String) -> Result<Vec<Record>, io::Error> {
+pub fn parse_string_content(
+    content: String,
+    errors: &mut Vec<Box<dyn Error>>,
+) -> Result<Vec<Record>, io::Error> {
     let start_index = 0;
     let occurrences_begin: Vec<usize> = content
         .match_indices("BEGIN DEVICE")
@@ -138,7 +143,7 @@ pub fn parse_string_content(content: String) -> Result<Vec<Record>, io::Error> {
         //     extract_records(content[&occurrences_begin[i]..occurrences_end[i]]);
         // }
         for (begin, end) in occurrences_begin.iter().zip(occurrences_end.iter()) {
-            match extract_records(&content[*begin..*end]) {
+            match extract_records(&content[*begin..*end], errors) {
                 Ok(r) => records.push(r),
                 Err(e) => eprintln!("{e}"), //Erros have to be pushed: errors.push(e)
             }
@@ -191,7 +196,8 @@ mod tests {
             .join("export/recovered/session.crab")
             .display()
             .to_string();
-        let validation = check_files(&invalid_file);
+        let mut errors = Vec::new();
+        let validation = check_files(&invalid_file, &mut errors);
         assert!(!validation.is_ok());
     }
 
@@ -201,7 +207,8 @@ mod tests {
             .join("examples/inventory.crab")
             .display()
             .to_string();
-        let validation = check_files(&valid_file);
+        let mut errors = Vec::new();
+        let validation = check_files(&valid_file, &mut errors);
         assert!(validation.is_ok());
     }
 }
