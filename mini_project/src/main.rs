@@ -59,7 +59,7 @@ fn main() -> ExitCode {
         Ok(value) => {
             for file in value {
                 match check_files(&file, &mut errors) {
-                    Ok(r) => records = r,
+                    Ok(r) => records.extend(r),
                     Err(err) => errors.push(Box::new(err)),
                 }
                 /*if let Err(err) = check_files(&file) {
