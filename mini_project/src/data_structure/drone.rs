@@ -19,7 +19,9 @@ impl Drone {
     pub fn fill(&mut self, input: &str) {
         let field_name: String = parse_helpers2::get_field_name(input);
         match input {
-            input if field_name.contains("model") => self.model = parse_helpers::get_entry_data_str(input), //cut start of
+            input if field_name.contains("model") => {
+                self.model = parse_helpers::get_entry_data_str(input)
+            } //cut start of
             input if field_name.contains("battery_capacity_mah") => {
                 self.battery_capacity_mah = parse_helpers::get_entry_data_int(input)
             }
@@ -28,6 +30,11 @@ impl Drone {
             }
             _ => (),
         }
+    }
+
+    //Return true if any member is None, else false
+    pub fn is_any_None(&self) -> bool {
+        self.model.is_none() || self.battery_capacity_mah.is_none() || self.flight_hours.is_none()
     }
 }
 
@@ -97,5 +104,42 @@ mod tests {
         };
         drone.fill("mileage_km = 128");
         assert_eq!(expected_drone, drone);
+    }
+
+    #[test]
+    fn is_any_none_true() {
+        let mut drone = Drone::new();
+        let expected_result = true;
+
+        //=== all None ===
+        assert_eq!(drone.is_any_None(), expected_result);
+
+        //=== single member NOT None ===
+        drone.model = Some(String::from("Is not None"));
+        assert_eq!(drone.is_any_None(), expected_result);
+
+        drone.model = None;
+        drone.battery_capacity_mah = Some(123u32);
+        assert_eq!(drone.is_any_None(), expected_result);
+
+        drone.battery_capacity_mah = None;
+        drone.flight_hours = Some(123.45f64);
+        assert_eq!(drone.is_any_None(), expected_result);
+
+        //=== Drone.model is NONE only===
+        drone.battery_capacity_mah = Some(123u32);
+        drone.flight_hours = Some(123.45f64);
+        assert_eq!(drone.is_any_None(), expected_result);
+    }
+
+    #[test]
+    fn is_any_none_false() {
+        let mut drone = Drone::new();
+        let expected_result = false;
+
+        drone.model = Some(String::from("Is not None"));
+        drone.battery_capacity_mah = Some(123u32);
+        drone.flight_hours = Some(123.45f64);
+        assert_eq!(drone.is_any_None(), expected_result);
     }
 }

@@ -19,6 +19,7 @@ impl Common {
             status: None,
         }
     }
+
     //refatctor fill function to return Err
     //Return Empty Ok() in case of success, otherwise Err()
     pub fn fill(&mut self, input: &str) {
@@ -33,11 +34,20 @@ impl Common {
                 self.serial_number = parse_helpers::get_entry_data_str(input)
             }
             input if field_name.eq("status") => {
-                self.status =
-                    device_status::Status::from_string(&parse_helpers::get_entry_data_str(input).unwrap())
+                self.status = device_status::Status::from_string(
+                    &parse_helpers::get_entry_data_str(input).unwrap(),
+                )
             }
             _ => (),
         }
+    }
+
+    //Return true if any member is None, else false
+    pub fn is_any_None(&self) -> bool {
+        self.name.is_none()
+            || self.manufacturer.is_none()
+            || self.serial_number.is_none()
+            || self.status.is_none()
     }
 }
 
@@ -138,5 +148,49 @@ mod tests {
         };
         common.fill("flight_hours =");
         assert_eq!(expected_common, common);
+    }
+
+    #[test]
+    fn is_any_none_true() {
+        let mut common: Common = Common::new();
+        let expected_result = true;
+
+        //=== all None ===
+
+        assert_eq!(common.is_any_None(), expected_result);
+
+        //=== single member NOT None ===
+        common.name = Some(String::from("Is not None"));
+        assert_eq!(common.is_any_None(), expected_result);
+        common.name = None;
+        common.manufacturer = Some(String::from("Is not None"));
+        assert_eq!(common.is_any_None(), expected_result);
+
+        common.manufacturer = None;
+        common.serial_number = Some(String::from("Is not None"));
+        assert_eq!(common.is_any_None(), expected_result);
+
+        common.serial_number = None;
+        common.status = Some(device_status::Status::Retired);
+        assert_eq!(common.is_any_None(), expected_result);
+
+        //=== Common.status is None only ===
+        common.name = Some(String::from("Is not None"));
+        common.manufacturer = Some(String::from("Is not None"));
+        common.serial_number = Some(String::from("Is not None"));
+        common.status = None;
+        assert_eq!(common.is_any_None(), expected_result);
+    }
+
+    #[test]
+    fn is_any_none_false() {
+        let mut common: Common = Common::new();
+        let expected_result = false;
+
+        common.name = Some(String::from("Is not None"));
+        common.manufacturer = Some(String::from("Is not None"));
+        common.serial_number = Some(String::from("Is not None"));
+        common.status = Some(device_status::Status::Available);
+        assert_eq!(common.is_any_None(), expected_result);
     }
 }

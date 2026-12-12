@@ -84,59 +84,60 @@ fn main() -> ExitCode {
     - Save TSV file to system
     */
     // dummy Record can be deleted after full implementation
-    /*let mut dummy_records = vec![
-        data_structure::record::Record {
-            id: Some(String::from("dr-001")),
-            common: Some(data_structure::common::Common {
-                name: Some(String::from("Northwind")),
-                manufacturer: Some(String::from("FERROS Demo")),
-                serial_number: Some(String::from("D-1001")),
-                status: Some(data_structure::device_status::Status::Available),
-            }),
-            device: Some(data_structure::record::DeviceType::Drone(
-                data_structure::drone::Drone {
-                    model: Some(String::from("Surveyor")),
-                    battery_capacity_mah: Some(6000),
-                    flight_hours: Some(42.5),
-                },
-            )),
-        },
-        data_structure::record::Record {
-            id: Some(String::from("rv-001")),
-            common: Some(data_structure::common::Common {
-                name: Some(String::from("Pebble")),
-                manufacturer: Some(String::from("FERROS Demo")),
-                serial_number: Some(String::from("G-2001")),
-                status: Some(crate::data_structure::device_status::Status::Maintenance),
-            }),
-            device: Some(data_structure::record::DeviceType::Rover(
-                data_structure::rover::Rover {
-                    drive_type: Some(String::from("tracks")),
-                    mileage_km: Some(128),
-                    operating_hours: Some(64),
-                },
-            )),
-        },
-        data_structure::record::Record {
-            id: Some(String::from("dr-001")),
-            common: Some(data_structure::common::Common {
-                name: Some(String::from("Northwind")),
-                manufacturer: Some(String::from("FERROS Demo")),
-                serial_number: Some(String::from("D-1001")),
-                status: Some(crate::data_structure::device_status::Status::Available),
-            }),
-            device: Some(data_structure::record::DeviceType::Drone(
-                data_structure::drone::Drone {
-                    model: Some(String::from("Surveyor")),
-                    battery_capacity_mah: Some(6000),
-                    flight_hours: Some(42.5),
-                },
-            )),
-        },
-    ];*/
+    // let mut dummy_records = vec![
+    //     data_structure::record::Record {
+    //         id: Some(String::from("dr-001")),
+    //         common: Some(data_structure::common::Common {
+    //             name: Some(String::from("Northwind")),
+    //             manufacturer: Some(String::from("FERROS Demo")),
+    //             serial_number: Some(String::from("D-1001")),
+    //             status: Some(data_structure::device_status::Status::Available),
+    //         }),
+    //         device: Some(data_structure::record::DeviceType::Drone(
+    //             data_structure::drone::Drone {
+    //                 model: Some(String::from("Surveyor")),
+    //                 battery_capacity_mah: Some(6000),
+    //                 flight_hours: Some(42.5),
+    //             },
+    //         )),
+    //     },
+    //     data_structure::record::Record {
+    //         id: Some(String::from("rv-001")),
+    //         common: Some(data_structure::common::Common {
+    //             name: Some(String::from("Pebble")),
+    //             manufacturer: Some(String::from("FERROS Demo")),
+    //             serial_number: Some(String::from("G-2001")),
+    //             status: Some(crate::data_structure::device_status::Status::Maintenance),
+    //         }),
+    //         device: Some(data_structure::record::DeviceType::Rover(
+    //             data_structure::rover::Rover {
+    //                 drive_type: Some(String::from("tracks")),
+    //                 mileage_km: Some(128),
+    //                 operating_hours: Some(64),
+    //             },
+    //         )),
+    //     },
+    //     data_structure::record::Record {
+    //         id: Some(String::from("dr-001")),
+    //         common: Some(data_structure::common::Common {
+    //             name: None,//Some(String::from("Northwind")),
+    //             manufacturer: Some(String::from("FERROS Demo")),
+    //             serial_number: Some(String::from("D-1001")),
+    //             status: Some(crate::data_structure::device_status::Status::Available),
+    //         }),
+    //         device: Some(data_structure::record::DeviceType::Drone(
+    //             data_structure::drone::Drone {
+    //                 model: Some(String::from("Surveyor")),
+    //                 battery_capacity_mah: Some(6000),
+    //                 flight_hours: Some(42.5),
+    //             },
+    //         )),
+    //     },
+    // ];
 
-    //keep functions for std:out
-    tsv::validate::remove_duplicates_by_id(&mut records);
+    //toDo remove invalidRecord before testing no duplicates
+    tsv::validate::remove_invalid_record_by_none_value(&mut records, &mut errors);
+    tsv::validate::remove_duplicates_by_id(&mut records, &mut errors);
 
     let mut tsv_output_buffer: Vec<u8> = Vec::new();
     match tsv::output::get_records_list_as_buffer(&records, &mut tsv_output_buffer) {
