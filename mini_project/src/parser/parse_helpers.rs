@@ -2,7 +2,7 @@ pub fn get_entry_data_int(line: &str, errors: &mut Vec<Box<dyn std::error::Error
     //println!("trying to parse line to number: {}", line);
     let it = line.split('=');
     let tmp = it.last()?; // throw error, no = found
-    let mut last = tmp.to_string();
+    let last = tmp.to_string();
 
     if last.contains("+") {
         errors.push(Box::new(std::io::Error::new(
@@ -25,7 +25,10 @@ pub fn get_entry_data_int(line: &str, errors: &mut Vec<Box<dyn std::error::Error
     }
 }
 
-pub fn get_entry_data_float(line: &str) -> Option<f64> {
+pub fn get_entry_data_float(
+    line: &str,
+    errors: &mut Vec<Box<dyn std::error::Error>>,
+) -> Option<f64> {
     //println!("trying to parse line to number: {}", line);
     let it = line.split('=');
     let last = it.last()?; // throw error, no = found
@@ -34,7 +37,10 @@ pub fn get_entry_data_float(line: &str) -> Option<f64> {
     match number {
         Ok(v) => return Some(v),
         Err(e) => {
-            eprint!("Received Error while parsing number: {e}");
+            errors.push(Box::new(std::io::Error::new(
+                std::io::ErrorKind::InvalidData,
+                format!("Received Error while parsing number {:?}: {:?}", last, e),
+            )));
             return None;
         }
     }
@@ -121,22 +127,20 @@ mod tests {
             .collect();
         assert_eq!(result, expected);
 
-        let expected_parse_error =
-            "Received Error while parsing number: ParseIntError { kind: InvalidDigit }";
         let expected_errors = vec![
-            expected_parse_error,
-            expected_parse_error,
-            expected_parse_error,
+            "Received Error while parsing number \"6000.0\": ParseIntError { kind: InvalidDigit }",
+            "Received Error while parsing number \"-1\": ParseIntError { kind: InvalidDigit }",
+            "Received Error while parsing number \"6e3\": ParseIntError { kind: InvalidDigit }",
             "\"+42\" contains invalid character '+'.",
-            expected_parse_error,
-            expected_parse_error,
-            expected_parse_error,
-            expected_parse_error,
-            expected_parse_error,
-            expected_parse_error,
-            expected_parse_error,
-            expected_parse_error,
-            expected_parse_error,
+            "Received Error while parsing number \"1.5\": ParseIntError { kind: InvalidDigit }",
+            "Received Error while parsing number \"1.5e2\": ParseIntError { kind: InvalidDigit }",
+            "Received Error while parsing number \".5\": ParseIntError { kind: InvalidDigit }",
+            "Received Error while parsing number \"5 x\": ParseIntError { kind: InvalidDigit }",
+            "Received Error while parsing number \"inf\": ParseIntError { kind: InvalidDigit }",
+            "Received Error while parsing number \"true\": ParseIntError { kind: InvalidDigit }",
+            "Received Error while parsing number \"True\": ParseIntError { kind: InvalidDigit }",
+            "Received Error while parsing number \"false\": ParseIntError { kind: InvalidDigit }",
+            "Received Error while parsing number \"False\": ParseIntError { kind: InvalidDigit }",
         ];
         let actual_errors: Vec<String> = errors.iter().map(|error| format!("{error}")).collect();
         assert_eq!(actual_errors, expected_errors);

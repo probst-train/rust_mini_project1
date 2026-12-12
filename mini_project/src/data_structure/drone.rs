@@ -26,7 +26,7 @@ impl Drone {
                 self.battery_capacity_mah = parse_helpers::get_entry_data_int(input, errors)
             }
             input if field_name.contains("flight_hours") => {
-                self.flight_hours = parse_helpers::get_entry_data_float(input)
+                self.flight_hours = parse_helpers::get_entry_data_float(input, errors)
             }
             _ => (),
         }
