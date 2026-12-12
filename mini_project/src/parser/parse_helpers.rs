@@ -1,5 +1,3 @@
-
-
 pub fn get_entry_data_int(line: &str) -> Option<u32> {
     //println!("trying to parse line to number: {}", line);
     let it = line.split('=');
