@@ -17,17 +17,17 @@ impl Rover {
         }
     }
 
-    pub fn fill(&mut self, input: &str) {
+    pub fn fill(&mut self, input: &str, errors: &mut Vec<Box<dyn std::error::Error>>) {
         let field_name: String = parse_helpers2::get_field_name(input);
         match input {
             input if field_name.contains("drive_type") => {
                 self.drive_type = parse_helpers::get_entry_data_str(input)
             }
             input if field_name.contains("mileage_km") => {
-                self.mileage_km = parse_helpers::get_entry_data_int(input)
+                self.mileage_km = parse_helpers::get_entry_data_int(input, errors)
             }
             input if field_name.contains("operating_hours") => {
-                self.operating_hours = parse_helpers::get_entry_data_int(input)
+                self.operating_hours = parse_helpers::get_entry_data_int(input, errors)
             }
             _ => (),
         }
@@ -55,7 +55,8 @@ mod tests {
             mileage_km: None,
             operating_hours: None,
         };
-        rover.fill("drive_type = \"tracks\"");
+        let mut errors = Vec::new();
+        rover.fill("drive_type = \"tracks\"", &mut errors);
         assert_eq!(expected_rover, rover);
     }
 
@@ -67,7 +68,8 @@ mod tests {
             mileage_km: Some(128),
             operating_hours: None,
         };
-        rover.fill("mileage_km = 128");
+        let mut errors = Vec::new();
+        rover.fill("mileage_km = 128", &mut errors);
         assert_eq!(expected_rover, rover);
     }
 
@@ -79,7 +81,8 @@ mod tests {
             mileage_km: None,
             operating_hours: Some(64),
         };
-        rover.fill("     operating_hours = 64");
+        let mut errors = Vec::new();
+        rover.fill("     operating_hours = 64", &mut errors);
         assert_eq!(expected_rover, rover);
     }
 
@@ -91,7 +94,8 @@ mod tests {
             mileage_km: None,
             operating_hours: None,
         };
-        rover.fill("");
+        let mut errors = Vec::new();
+        rover.fill("", &mut errors);
         assert_eq!(expected_rover, rover);
     }
 
@@ -103,7 +107,8 @@ mod tests {
             mileage_km: None,
             operating_hours: None,
         };
-        rover.fill("flight_hours = 42.5");
+        let mut errors = Vec::new();
+        rover.fill("flight_hours = 42.5", &mut errors);
         assert_eq!(expected_rover, rover);
     }
 

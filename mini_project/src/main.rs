@@ -58,7 +58,7 @@ fn main() -> ExitCode {
     match res {
         Ok(value) => {
             for file in value {
-                match check_files(&file) {
+                match check_files(&file, &mut errors) {
                     Ok(r) => records = r,
                     Err(err) => errors.push(Box::new(err)),
                 }

@@ -16,14 +16,14 @@ impl Drone {
             flight_hours: None,
         }
     }
-    pub fn fill(&mut self, input: &str) {
+    pub fn fill(&mut self, input: &str, errors: &mut Vec<Box<dyn std::error::Error>>) {
         let field_name: String = parse_helpers2::get_field_name(input);
         match input {
             input if field_name.contains("model") => {
                 self.model = parse_helpers::get_entry_data_str(input)
             } //cut start of
             input if field_name.contains("battery_capacity_mah") => {
-                self.battery_capacity_mah = parse_helpers::get_entry_data_int(input)
+                self.battery_capacity_mah = parse_helpers::get_entry_data_int(input, errors)
             }
             input if field_name.contains("flight_hours") => {
                 self.flight_hours = parse_helpers::get_entry_data_float(input)
@@ -54,7 +54,8 @@ mod tests {
             battery_capacity_mah: None,
             flight_hours: None,
         };
-        drone.fill("    model = \"Surveyor\"");
+        let mut errors = Vec::new();
+        drone.fill("    model = \"Surveyor\"", &mut errors);
         assert_eq!(expected_drone, drone);
     }
 
@@ -66,7 +67,8 @@ mod tests {
             battery_capacity_mah: Some(6000),
             flight_hours: None,
         };
-        drone.fill("battery_capacity_mah = 6000");
+        let mut errors = Vec::new();
+        drone.fill("battery_capacity_mah = 6000", &mut errors);
         assert_eq!(expected_drone, drone);
     }
 
@@ -78,7 +80,8 @@ mod tests {
             battery_capacity_mah: None,
             flight_hours: Some(42.5),
         };
-        drone.fill("    flight_hours = 42.5");
+        let mut errors = Vec::new();
+        drone.fill("    flight_hours = 42.5", &mut errors);
         assert_eq!(expected_drone, drone);
     }
 
@@ -90,7 +93,8 @@ mod tests {
             battery_capacity_mah: None,
             flight_hours: None,
         };
-        drone.fill("");
+        let mut errors = Vec::new();
+        drone.fill("", &mut errors);
         assert_eq!(expected_drone, drone);
     }
 
@@ -102,7 +106,8 @@ mod tests {
             battery_capacity_mah: None,
             flight_hours: None,
         };
-        drone.fill("mileage_km = 128");
+        let mut errors = Vec::new();
+        drone.fill("mileage_km = 128", &mut errors);
         assert_eq!(expected_drone, drone);
     }
 
