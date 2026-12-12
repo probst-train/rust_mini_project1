@@ -67,7 +67,7 @@ pub fn visit_folder(
                     continue;
                 }
             };
-            if found_file.contains(".crab") {
+            if found_file.ends_with(".crab") {
                 container.push(found_file);
             } else {
                 errors.push(Box::new(io::Error::new(
@@ -80,8 +80,8 @@ pub fn visit_folder(
     Ok(container
         .clone()
         .into_iter()
-        .filter(|x| x.contains(".crab")) //Does the .crab.bak file is an incorrect file?
-        .collect()) //Here I can't iterate through a mut vector so I clone the result to filter the vector
+        .filter(|x| x.ends_with(".crab"))
+        .collect())
 }
 
 /// Checks that the desired file contains a valid CRAB 1 and END EXPORT instructions
