@@ -9,6 +9,7 @@ pub fn extract_records(
     let mut common_flag: bool = false;
     let mut drone_flag: bool = false;
     let mut rover_flag: bool = false;
+    let mut current_section: &str = "";
 
     let mut common: common::Common = common::Common::new();
     let mut drone: drone::Drone = drone::Drone::new();
@@ -28,18 +29,43 @@ pub fn extract_records(
             //println!("device_id = {:#?}", device_id);
         } else if each.contains("COMMON") {
             //TODO  Section names cannot repeat within a record
+            if common_flag {
+                return Err("no repeating COMMON section allowed".to_string());
+            }
+            if drone_flag || rover_flag {
+                return Err("COMMON flag has to come before Drone/Rover".to_string());
+            }
             common_flag = true;
-            drone_flag = false;
-            rover_flag = false;
+            current_section="COMMON";
         } else if each.contains("DRONE") {
+            if drone_flag || rover_flag {
+                return Err("no repeating DRONE/ROVER sections allowed".to_string());
+            }
             drone_flag = true;
-            common_flag = false;
-            rover_flag = false;
+            current_section="DRONE";
         } else if each.contains("ROVER") {
+            if drone_flag || rover_flag {
+                return Err("no repeating DRONE/ROVER sections allowed".to_string());
+            }
             rover_flag = true;
-            common_flag = false;
-            drone_flag = false;
+            current_section="ROVER";
         } else {
+            match current_section {
+                current_section if current_section.eq("COMMON") => {
+                    common.fill(each);
+                }
+
+                current_section if current_section.eq("DRONE") => {
+                    drone.fill(each, errors);
+                }
+
+                current_section if current_section.eq("ROVER") => {
+                    rover.fill(each, errors);
+                }
+                &_ => continue //if something else, check for error
+                
+            }
+            /*
             if common_flag {
                 //println!("The splitted line is {:#?}",each);
                 //make sure to only write in empty fields, do not override if multiple entries found
@@ -49,7 +75,7 @@ pub fn extract_records(
                 drone.fill(each, errors);
             } else if rover_flag {
                 rover.fill(each, errors);
-            }
+            }*/
             //if something else, check for error
         }
     }
@@ -197,7 +223,7 @@ END DEVICE"#,
     }
 
     #[test]
-    fn working_record_with_quote() {
+    fn broken_record_multiple_common_sections() {
         let mut errors = Vec::new();
         assert_eq!(
             extract_records(
@@ -212,24 +238,14 @@ ROVER
     drive_type = "tracks"
     mileage_km = 128
     operating_hours = 64
+COMMON
 END DEVICE"#,
                 &mut errors
-            )
-            .unwrap(),
-            record::Record {
-                id: Some("rv-001".to_string()),
-                common: Some(common::Common {
-                    name: Some("Pebble".to_string()),
-                    manufacturer: Some(r#"FERROS "Demo""#.to_string()),
-                    serial_number: Some("G-2001".to_string()),
-                    status: Some(device_status::Status::Maintenance)
-                }),
-                device: Some(record::DeviceType::Rover(rover::Rover {
-                    drive_type: Some("tracks".to_string()),
-                    mileage_km: Some(128),
-                    operating_hours: Some(64)
-                }))
-            }
+            ), Err("no repeating COMMON section allowed".to_string())
         );
     }
+
+
 }
+
+
