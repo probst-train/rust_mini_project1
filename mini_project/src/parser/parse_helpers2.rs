@@ -1,9 +1,4 @@
-pub fn get_field_name(line: &str, ) -> String {
-    /* TODO
-    Field names start with a-z and contain only a-z, 0-9, or underscores.
-    Spaces and tabs around the equals sign are optional. Each field has
-    exactly one value. */
-    //TODO: Check for more than one value?
+pub fn get_field_name(line: &str, errors: &mut Vec<Box<dyn std::error::Error>>) -> String {
     let mut it = line.split('=');
     let first = it.next();
     let field_name = match first {
@@ -16,7 +11,10 @@ pub fn get_field_name(line: &str, ) -> String {
 
     for part in split_underscore.iter() {
         if !part.chars().all(|c| c.is_ascii_alphanumeric()) {
-            //error, found non alphanumeric Charackter
+            errors.push(Box::new(std::io::Error::new(
+                std::io::ErrorKind::InvalidData,
+                format!("Found non alphanumeric character while parsing"),
+            )));
             return "".to_string();
         }
     }
@@ -45,13 +43,14 @@ mod tests {
 
     #[test]
     fn get_field_name_pass() {
-        assert_eq!("foo", get_field_name("foo=bar"));
-        assert_eq!("foo", get_field_name("      foo = bar"));
-        assert_eq!("foo_2", get_field_name("foo_2=bar"));
-        assert_eq!("", get_field_name("foo_&=bar"));
-        assert_eq!("", get_field_name("=foo_2=bar"));
-        assert_eq!("", get_field_name("=foo_2=bar"));
-        assert_eq!("foo", get_field_name("foo=_2=bar"));
-        assert_eq!("foo___2", get_field_name("foo___2=bar"));
+        let mut errors = Vec::new();
+        assert_eq!("foo", get_field_name("foo=bar", &mut errors));
+        assert_eq!("foo", get_field_name("      foo = bar", &mut errors));
+        assert_eq!("foo_2", get_field_name("foo_2=bar", &mut errors));
+        assert_eq!("", get_field_name("foo_&=bar", &mut errors));
+        assert_eq!("", get_field_name("=foo_2=bar", &mut errors));
+        assert_eq!("", get_field_name("=foo_2=bar", &mut errors));
+        assert_eq!("foo", get_field_name("foo=_2=bar", &mut errors));
+        assert_eq!("foo___2", get_field_name("foo___2=bar", &mut errors));
     }
 }

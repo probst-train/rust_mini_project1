@@ -20,10 +20,8 @@ impl Common {
         }
     }
 
-    //refatctor fill function to return Err
-    //Return Empty Ok() in case of success, otherwise Err()
-    pub fn fill(&mut self, input: &str) {
-        let field_name: String = parse_helpers2::get_field_name(input);
+    pub fn fill(&mut self, input: &str, errors: &mut Vec<Box<dyn std::error::Error>>) {
+        let field_name: String = parse_helpers2::get_field_name(input, errors);
         match input {
             //search for = and make exact match instead of contains
             input if field_name.eq("name") => self.name = parse_helpers::get_entry_data_str(input),
@@ -68,7 +66,8 @@ mod tests {
             serial_number: None,
             status: None,
         };
-        common.fill("    name = \"Pebble\"");
+        let mut errors = Vec::new();
+        common.fill("    name = \"Pebble\"", &mut errors);
         assert_eq!(expected_common, common);
     }
 
@@ -81,7 +80,8 @@ mod tests {
             serial_number: None,
             status: None,
         };
-        common.fill("manufacturer = \"FERROS Demo\"");
+        let mut errors = Vec::new();
+        common.fill("manufacturer = \"FERROS Demo\"", &mut errors);
         assert_eq!(expected_common, common);
     }
 
@@ -94,7 +94,8 @@ mod tests {
             serial_number: Some("G-2001".to_string()),
             status: None,
         };
-        common.fill("serial_number = \"G-2001\"");
+        let mut errors = Vec::new();
+        common.fill("serial_number = \"G-2001\"", &mut errors);
         assert_eq!(expected_common, common);
     }
 
@@ -107,7 +108,8 @@ mod tests {
             serial_number: None,
             status: Some(device_status::Status::Maintenance),
         };
-        common.fill("status = \"maintenance\"");
+        let mut errors = Vec::new();
+        common.fill("status = \"maintenance\"", &mut errors);
         assert_eq!(expected_common, common);
     }
 
@@ -120,7 +122,8 @@ mod tests {
             serial_number: None,
             status: None,
         };
-        common.fill("");
+        let mut errors = Vec::new();
+        common.fill("", &mut errors);
         assert_eq!(expected_common, common);
     }
 
@@ -133,7 +136,8 @@ mod tests {
             serial_number: None,
             status: None,
         };
-        common.fill("flight_hours = 42.5");
+        let mut errors = Vec::new();
+        common.fill("flight_hours = 42.5", &mut errors);
         assert_eq!(expected_common, common);
     }
 
@@ -146,7 +150,8 @@ mod tests {
             serial_number: None,
             status: None,
         };
-        common.fill("flight_hours =");
+        let mut errors = Vec::new();
+        common.fill("flight_hours =", &mut errors);
         assert_eq!(expected_common, common);
     }
 
