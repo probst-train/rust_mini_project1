@@ -1,4 +1,4 @@
-use crate::data_structure::{common, device_status, drone, record, rover};
+use crate::data_structure::{common, drone, record, rover};
 
 use crate::parser::parse_helpers;
 
@@ -17,7 +17,6 @@ pub fn extract_records(
     let mut device_id: String = "".to_string();
 
     for each in record.split("\n") {
-        //println!("line: {:#?}", each);
         if each.trim().starts_with(';') {
             //ignore comments
             continue;
@@ -26,9 +25,7 @@ pub fn extract_records(
         if each.contains("BEGIN DEVICE") {
             device_id = each.to_string().split_off(12);
             device_id = parse_helpers::get_entry_data_str(&device_id).unwrap();
-            //println!("device_id = {:#?}", device_id);
         } else if each.contains("COMMON") {
-            //TODO  Section names cannot repeat within a record
             if common_flag {
                 return Err("no repeating COMMON section allowed".to_string());
             }
@@ -52,7 +49,7 @@ pub fn extract_records(
         } else {
             match current_section {
                 current_section if current_section.eq("COMMON") => {
-                    common.fill(each);
+                    common.fill(each, errors);
                 }
 
                 current_section if current_section.eq("DRONE") => {
@@ -62,28 +59,10 @@ pub fn extract_records(
                 current_section if current_section.eq("ROVER") => {
                     rover.fill(each, errors);
                 }
-                &_ => continue //if something else, check for error
-                
+                &_ => continue
             }
-            /*
-            if common_flag {
-                //println!("The splitted line is {:#?}",each);
-                //make sure to only write in empty fields, do not override if multiple entries found
-                //once fill returns Error, report it back, abort this record (return)
-                common.fill(each);
-            } else if drone_flag {
-                drone.fill(each, errors);
-            } else if rover_flag {
-                rover.fill(each, errors);
-            }*/
-            //if something else, check for error
         }
     }
-    /*
-    println!("{:#?}", common);
-    println!("{:#?}", rover);
-    println!("{:#?}", drone);
-    */
 
     let device: record::DeviceType;
 
@@ -99,7 +78,6 @@ pub fn extract_records(
         common: Some(common),
         device: Some(device),
     };
-    //println!("parsed record is: {:?}", record);
     return Ok(record);
 }
 
