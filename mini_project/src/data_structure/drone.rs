@@ -19,13 +19,13 @@ impl Drone {
     pub fn fill(&mut self, input: &str, errors: &mut Vec<Box<dyn std::error::Error>>) {
         let field_name: String = parse_helpers2::get_field_name(input);
         match input {
-            input if field_name.contains("model") => {
+            input if field_name.eq("model") => {
                 self.model = parse_helpers::get_entry_data_str(input)
-            } //cut start of
-            input if field_name.contains("battery_capacity_mah") => {
+            }
+            input if field_name.eq("battery_capacity_mah") => {
                 self.battery_capacity_mah = parse_helpers::get_entry_data_int(input, errors)
             }
-            input if field_name.contains("flight_hours") => {
+            input if field_name.eq("flight_hours") => {
                 self.flight_hours = parse_helpers::get_entry_data_float(input, errors)
             }
             _ => (),
