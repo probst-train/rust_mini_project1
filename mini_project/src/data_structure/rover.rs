@@ -18,7 +18,7 @@ impl Rover {
     }
 
     pub fn fill(&mut self, input: &str, errors: &mut Vec<Box<dyn std::error::Error>>) {
-        let field_name: String = parse_helpers2::get_field_name(input);
+        let field_name: String = parse_helpers2::get_field_name(input, errors);
         match input {
             input if field_name.eq("drive_type") => {
                 self.drive_type = parse_helpers::get_entry_data_str(input)
