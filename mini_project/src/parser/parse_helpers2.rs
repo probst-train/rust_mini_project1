@@ -7,7 +7,7 @@ pub fn get_field_name(line: &str, errors: &mut Vec<Box<dyn std::error::Error>>) 
     };
 
     //split at underscore
-    let mut split_underscore: Vec<&str> = field_name.split('_').collect();
+    let split_underscore: Vec<&str> = field_name.split('_').collect();
 
     for part in split_underscore.iter() {
         if !part.chars().all(|c| c.is_ascii_alphanumeric()) {
