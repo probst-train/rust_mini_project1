@@ -94,7 +94,7 @@ pub fn check_files(
     match lines {
         Ok(value) => {
             if value.contains("CRAB 1") && value.contains("END EXPORT") {
-                println!("The validity is correct");
+                // println!("The validity is correct");
                 parse_string_content(value, errors)
             } else {
                 eprintln!("The file does not contain a valid CRAB 1 file validity");
@@ -131,10 +131,10 @@ pub fn parse_string_content(
         .filter_map(|(i, _)| (i >= start_index).then_some(i))
         .collect();
 
-    println!(
-        "incidences are: {:?},{:?}",
-        occurrences_begin, occurrences_end
-    );
+    // println!(
+    //     "incidences are: {:?},{:?}",
+    //     occurrences_begin, occurrences_end
+    // );
 
     let mut records: Vec<Record> = Vec::new();
     if occurrences_begin.len() == occurrences_end.len() {

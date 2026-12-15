@@ -24,13 +24,20 @@ impl Common {
         let field_name: String = parse_helpers2::get_field_name(input, errors);
         match input {
             //search for = and make exact match instead of contains
-            input if field_name.eq("name") => self.name = parse_helpers::get_entry_data_str(input),
-            input if field_name.eq("manufacturer") => {
-                self.manufacturer = parse_helpers::get_entry_data_str(input)
-            }
-            input if field_name.eq("serial_number") => {
-                self.serial_number = parse_helpers::get_entry_data_str(input)
-            }
+            input if field_name.eq("name") => self.name = match parse_helpers::get_entry_data_str(input) {
+                Ok(v) => Some(v),
+                Err(error) => {errors.push(Box::new(error)); None}
+            },
+            input if field_name.eq("manufacturer") => 
+                self.manufacturer =  match parse_helpers::get_entry_data_str(input) {
+                Ok(v) => Some(v),
+                Err(error) => {errors.push(Box::new(error)); None}
+            },
+            input if field_name.eq("serial_number") => 
+                self.serial_number =  match parse_helpers::get_entry_data_str(input) {
+                Ok(v) => Some(v),
+                Err(error) => {errors.push(Box::new(error)); None}
+            },
             input if field_name.eq("status") => {
                 self.status = device_status::Status::from_string(
                     &parse_helpers::get_entry_data_str(input).unwrap(),

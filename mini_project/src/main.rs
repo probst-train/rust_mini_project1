@@ -44,7 +44,7 @@ fn main() -> ExitCode {
     let mut paths: Vec<String> = Vec::new(); // This is a tmp vector used to go through all the subfolders
     let res = visit_folder(Path::new(&folder), &mut paths, &mut errors);
 
-    println!("Files are: {:#?}", res);
+    // println!("Files are: {:#?}", res);
 
     let mut records: Vec<record::Record> = Vec::new();
 
