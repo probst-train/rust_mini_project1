@@ -45,26 +45,29 @@ pub fn get_entry_data_float(
         }
     }
 }
-
-pub fn get_entry_data_str(line: &str) -> Option<String> {
-    let it = line.split('=');
-    let last = it.last()?; // throw error, no = found
+// Current implementation was passing Some() even in the cases were there was no string after the equal sign.
+// to avoid panic in the cases where "name=". I introduced a unwrap_or() that adds "" after which I compare if that value is empty
+// othercase string is unmodified
+pub fn get_entry_data_str(line: &str) -> Result<String,std::io::Error> {
+    let it = line.split('=').last().unwrap_or(""); 
+    if it.trim().is_empty() {
+        return Err(std::io::Error::new(std::io::ErrorKind::InvalidData, " Parsing String No value after = symbol"));
+    }
 
     //check for string
     //TODO check for number of " it should be 2
-    let mut parts: Vec<&str> = last.split('"').collect();
-    println!("parts is {:#?}", parts);
+    let mut parts: Vec<&str> = it.split('"').collect();
     //Expect at least 3 parts for two "
     if parts.len() < 3 {
-        return None;
+        return Err(std::io::Error::new(std::io::ErrorKind::InvalidData, " Parsing String Invalid Amount of Quotation marks "));
     }
 
-    //Remove the first and the last part
+    // Remove the first and the last part
     parts.pop();
     parts.remove(0);
     let mut value: String = "".to_string();
 
-    //add the missing " back in
+    // //add the missing " back in
     for (i, part) in parts.iter().enumerate() {
         value.push_str(part);
         //stop one early
@@ -74,7 +77,7 @@ pub fn get_entry_data_str(line: &str) -> Option<String> {
         value.push('"');
     }
 
-    return Some(value);
+    Ok(value)
 }
 
 //################
@@ -145,4 +148,34 @@ mod tests {
         let actual_errors: Vec<String> = errors.iter().map(|error| format!("{error}")).collect();
         assert_eq!(actual_errors, expected_errors);
     }
+
+    #[test]
+    fn check_data_str_after_equal_sign_pass(){
+        let input: &str = "name = \"Northwind\"";
+        let result = get_entry_data_str(input).unwrap();
+        assert_eq!(result, String::from("Northwind"));
+    }
+
+    #[test]
+    fn check_data_str_after_equal_sign_fail(){
+        let input: &str = "name = ";
+        let result = get_entry_data_str(input);
+        assert_eq!(result.unwrap_err().kind(),std::io::ErrorKind::InvalidData);
+    }
+
+    #[test]
+    fn check_data_str_not_enough_quotations(){
+        let input: &str = "name = \"Northwind";
+        let result = get_entry_data_str(input);
+        assert_eq!(result.unwrap_err().kind(),std::io::ErrorKind::InvalidData);
+    }
+
+    
+    #[test]
+    fn check_data_str_spaces_within_name(){
+        let input: &str = "name = \" Northwind \"";
+        let result = get_entry_data_str(input).unwrap();
+        assert_eq!(result, String::from(" Northwind "));
+    }
+
 }
