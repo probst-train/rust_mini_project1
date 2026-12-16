@@ -1,5 +1,4 @@
 use crate::parser::parse_helpers;
-use crate::parser::parse_helpers2;
 
 #[derive(Debug, PartialEq)]
 pub struct Drone {
@@ -17,19 +16,38 @@ impl Drone {
         }
     }
     pub fn fill(&mut self, input: &str, errors: &mut Vec<Box<dyn std::error::Error>>) {
-        let field_name: String = parse_helpers2::get_field_name(input, errors);
+        let field_name: String = parse_helpers::get_field_name(input, errors);
         match input {
             input if field_name.eq("model") => 
-                self.model = match parse_helpers::get_entry_data_str(input) {
-                Ok(v) => Some(v),
-                Err(error) => {errors.push(Box::new(error)); None}
-            },
-            input if field_name.eq("battery_capacity_mah") => {
-                self.battery_capacity_mah = parse_helpers::get_entry_data_int(input, errors)
-            }
-            input if field_name.eq("flight_hours") => {
-                self.flight_hours = parse_helpers::get_entry_data_float(input, errors)
-            }
+                if self.model == None { 
+                    self.model = match parse_helpers::get_entry_data_str(input) {
+                        Ok(v) => Some(v),
+                        Err(error) => {errors.push(Box::new(error)); None}
+                    }
+                } else {
+                    errors.push(Box::new(std::io::Error::new(
+                        std::io::ErrorKind::InvalidData,
+                        format!("Can not overwrite field_name: model"),
+                    )))
+                },
+            input if field_name.eq("battery_capacity_mah") => 
+                if self.battery_capacity_mah == None { 
+                    self.battery_capacity_mah = parse_helpers::get_entry_data_int(input, errors)
+                } else {
+                    errors.push(Box::new(std::io::Error::new(
+                        std::io::ErrorKind::InvalidData,
+                        format!("Can not overwrite field_name: battery_capacity_mah"),
+                    )))
+                },
+            input if field_name.eq("flight_hours") => 
+                if self.flight_hours == None { 
+                    self.flight_hours = parse_helpers::get_entry_data_float(input, errors)
+                } else {
+                    errors.push(Box::new(std::io::Error::new(
+                        std::io::ErrorKind::InvalidData,
+                        format!("Can not overwrite field_name: flight_hours"),
+                    )))
+                },
             _ => (),
         }
     }

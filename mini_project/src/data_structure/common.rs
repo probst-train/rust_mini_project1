@@ -1,6 +1,5 @@
 use crate::data_structure::device_status;
 use crate::parser::parse_helpers;
-use crate::parser::parse_helpers2;
 
 #[derive(Debug, PartialEq)]
 pub struct Common {
@@ -21,28 +20,55 @@ impl Common {
     }
 
     pub fn fill(&mut self, input: &str, errors: &mut Vec<Box<dyn std::error::Error>>) {
-        let field_name: String = parse_helpers2::get_field_name(input, errors);
+        let field_name: String = parse_helpers::get_field_name(input, errors);
         match input {
             //search for = and make exact match instead of contains
-            input if field_name.eq("name") => self.name = match parse_helpers::get_entry_data_str(input) {
-                Ok(v) => Some(v),
-                Err(error) => {errors.push(Box::new(error)); None}
-            },
+            input if field_name.eq("name") => 
+                if self.name == None { 
+                    self.name = match parse_helpers::get_entry_data_str(input) {
+                        Ok(v) => Some(v),
+                        Err(error) => {errors.push(Box::new(error)); None}
+                }} else {
+                    errors.push(Box::new(std::io::Error::new(
+                        std::io::ErrorKind::InvalidData,
+                        format!("Can not overwrite field_name: name"),
+                    )))
+                },
             input if field_name.eq("manufacturer") => 
-                self.manufacturer =  match parse_helpers::get_entry_data_str(input) {
-                Ok(v) => Some(v),
-                Err(error) => {errors.push(Box::new(error)); None}
-            },
+                if self.manufacturer == None { 
+                    self.manufacturer =  match parse_helpers::get_entry_data_str(input) {
+                        Ok(v) => Some(v),
+                        Err(error) => {errors.push(Box::new(error)); None}
+                    }
+                } else {
+                    errors.push(Box::new(std::io::Error::new(
+                        std::io::ErrorKind::InvalidData,
+                        format!("Can not overwrite field_name: manufacturer"),
+                    )))
+                },
             input if field_name.eq("serial_number") => 
-                self.serial_number =  match parse_helpers::get_entry_data_str(input) {
-                Ok(v) => Some(v),
-                Err(error) => {errors.push(Box::new(error)); None}
-            },
-            input if field_name.eq("status") => {
-                self.status = device_status::Status::from_string(
-                    &parse_helpers::get_entry_data_str(input).unwrap(),
-                )
-            }
+                if self.serial_number == None { 
+                    self.serial_number =  match parse_helpers::get_entry_data_str(input) {
+                        Ok(v) => Some(v),
+                        Err(error) => {errors.push(Box::new(error)); None}
+                    }
+                } else {
+                    errors.push(Box::new(std::io::Error::new(
+                        std::io::ErrorKind::InvalidData,
+                        format!("Can not overwrite field_name: serial_number"),
+                    )))
+                },
+            input if field_name.eq("status") => 
+                if self.status == None { 
+                    self.status = device_status::Status::from_string(
+                        &parse_helpers::get_entry_data_str(input).unwrap(),
+                    )
+                } else {
+                    errors.push(Box::new(std::io::Error::new(
+                        std::io::ErrorKind::InvalidData,
+                        format!("Can not overwrite field_name: status"),
+                    )))
+                },
             _ => (),
         }
     }

@@ -110,7 +110,7 @@ pub fn check_files(
                 // println!("The validity is correct");
                 parse_string_content(value, errors)
             } else {
-                eprintln!("The file does not contain a valid CRAB 1 file validity");
+                //eprintln!("The file does not contain a valid CRAB 1 file validity");
                 Err(io::Error::new(
                     ErrorKind::InvalidData,
                     format!(
@@ -158,7 +158,9 @@ pub fn parse_string_content(
         for (begin, end) in occurrences_begin.iter().zip(occurrences_end.iter()) {
             match extract_records(&content[*begin..*end], errors) {
                 Ok(r) => records.push(r),
-                Err(e) => eprintln!("{e}"), //Erros have to be pushed: errors.push(e)
+                Err(e) => errors.push(Box::new(io::Error::new(
+                    ErrorKind::InvalidData,e
+                    ))),
             }
         }
         return Ok(records);

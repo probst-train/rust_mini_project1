@@ -1,5 +1,4 @@
 use crate::parser::parse_helpers;
-use crate::parser::parse_helpers2;
 
 #[derive(Debug, PartialEq)]
 pub struct Rover {
@@ -18,19 +17,38 @@ impl Rover {
     }
 
     pub fn fill(&mut self, input: &str, errors: &mut Vec<Box<dyn std::error::Error>>) {
-        let field_name: String = parse_helpers2::get_field_name(input, errors);
+        let field_name: String = parse_helpers::get_field_name(input, errors);
         match input {
             input if field_name.eq("drive_type") => 
-                self.drive_type = match parse_helpers::get_entry_data_str(input) {
-                Ok(v) => Some(v),
-                Err(error) => {errors.push(Box::new(error)); None}
-            },
-            input if field_name.eq("mileage_km") => {
-                self.mileage_km = parse_helpers::get_entry_data_int(input, errors)
-            }
-            input if field_name.eq("operating_hours") => {
-                self.operating_hours = parse_helpers::get_entry_data_int(input, errors)
-            }
+                if self.drive_type == None { 
+                    self.drive_type = match parse_helpers::get_entry_data_str(input) {
+                        Ok(v) => Some(v),
+                        Err(error) => {errors.push(Box::new(error)); None}
+                    }
+                } else {
+                    errors.push(Box::new(std::io::Error::new(
+                        std::io::ErrorKind::InvalidData,
+                        format!("Can not overwrite field_name: drive_type"),
+                    )))
+                },
+            input if field_name.eq("mileage_km") => 
+                if self.mileage_km == None { 
+                    self.mileage_km = parse_helpers::get_entry_data_int(input, errors)
+                } else {
+                    errors.push(Box::new(std::io::Error::new(
+                        std::io::ErrorKind::InvalidData,
+                        format!("Can not overwrite field_name: mileage_km"),
+                    )))
+                },
+            input if field_name.eq("operating_hours") => 
+                if self.operating_hours == None { 
+                    self.operating_hours = parse_helpers::get_entry_data_int(input, errors)
+                } else {
+                    errors.push(Box::new(std::io::Error::new(
+                        std::io::ErrorKind::InvalidData,
+                        format!("Can not overwrite field_name: operating_hours"),
+                    )))
+                },
             _ => (),
         }
     }
