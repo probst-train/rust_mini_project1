@@ -1,7 +1,7 @@
 pub fn get_entry_data_int(line: &str, errors: &mut Vec<Box<dyn std::error::Error>>) -> Option<u32> {
     //println!("trying to parse line to number: {}", line);
     let it = line.split('=');
-    let tmp = it.last()?; // throw error, no = found
+    let tmp = it.last().unwrap_or("");
     let last = tmp.to_string();
 
     if last.contains("+") {
@@ -31,7 +31,7 @@ pub fn get_entry_data_float(
 ) -> Option<f64> {
     //println!("trying to parse line to number: {}", line);
     let it = line.split('=');
-    let last = it.last()?; // throw error, no = found
+    let last = it.last().unwrap_or("");
 
     let number = last.trim().parse::<f64>();
     match number {
@@ -78,6 +78,41 @@ pub fn get_entry_data_str(line: &str) -> Result<String,std::io::Error> {
     }
 
     Ok(value)
+}
+
+pub fn get_field_name(line: &str, errors: &mut Vec<Box<dyn std::error::Error>>) -> String {
+    let mut it = line.split('=');
+    let first = it.next();
+    let field_name = match first {
+        Some(s) => s.trim().to_string(),
+        None => return "".to_string(),
+    };
+
+    //split at underscore
+    let split_underscore: Vec<&str> = field_name.split('_').collect();
+
+    for part in split_underscore.iter() {
+        if !part.chars().all(|c| c.is_ascii_alphanumeric()) {
+            errors.push(Box::new(std::io::Error::new(
+                std::io::ErrorKind::InvalidData,
+                format!("Found non alphanumeric character while parsing"),
+            )));
+            return "".to_string();
+        }
+    }
+
+    let mut field_name: String = "".to_string();
+
+    for (i, part) in split_underscore.iter().enumerate() {
+        field_name.push_str(part);
+        //stop one early
+        if i == split_underscore.len() - 1 {
+            break;
+        }
+        field_name.push('_');
+    }
+
+    return field_name;
 }
 
 //################
@@ -176,6 +211,19 @@ mod tests {
         let input: &str = "name = \" Northwind \"";
         let result = get_entry_data_str(input).unwrap();
         assert_eq!(result, String::from(" Northwind "));
+    }
+
+     #[test]
+    fn get_field_name_pass() {
+        let mut errors = Vec::new();
+        assert_eq!("foo", get_field_name("foo=bar", &mut errors));
+        assert_eq!("foo", get_field_name("      foo = bar", &mut errors));
+        assert_eq!("foo_2", get_field_name("foo_2=bar", &mut errors));
+        assert_eq!("", get_field_name("foo_&=bar", &mut errors));
+        assert_eq!("", get_field_name("=foo_2=bar", &mut errors));
+        assert_eq!("", get_field_name("=foo_2=bar", &mut errors));
+        assert_eq!("foo", get_field_name("foo=_2=bar", &mut errors));
+        assert_eq!("foo___2", get_field_name("foo___2=bar", &mut errors));
     }
 
 }

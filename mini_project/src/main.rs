@@ -29,7 +29,7 @@ fn main() -> ExitCode {
     let folder = match get_folder_from_parameter() {
         Ok(folder) => folder,
         Err(err) => {
-            eprintln!("{err}");
+            //eprintln!("{err}");
             errors.push(Box::new(err));
             return ExitCode::FAILURE;
         } // We can not return Success
@@ -68,7 +68,7 @@ fn main() -> ExitCode {
             }
         }
         Err(e) => {
-            eprintln!("There was an issue with the folder {folder} , {}", e);
+            //eprintln!("There was an issue with the folder {folder} , {}", e);
             errors.push(Box::new(e));
         }
     }
