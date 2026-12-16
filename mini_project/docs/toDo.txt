@@ -6,9 +6,9 @@ ErrorVec schreiben
 Tests schreiben
 
 === EDUARDO ===
-get_entry_data_str
-ErrorVec schreiben
-Tests schreiben
+get_entry_data_str ==> DONE
+ErrorVec schreiben ==> DONE
+Tests schreiben    ==> DONE
 
 === HENDRIK ===
 get_field_name
