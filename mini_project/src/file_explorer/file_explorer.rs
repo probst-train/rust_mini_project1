@@ -15,19 +15,32 @@ use crate::parser::parse::*;
 /// Assumption: The /example folder needs to exist inside this project root folder
 pub fn get_folder_from_parameter() -> Result<String, std::io::Error> {
     let args: Vec<String> = env::args().collect();
-
-    //let args.get(1); //.expect("This file should be used as in the following example cargo run -- /folder/path/")
+    if args.len() != 2 {
+        return Err(io::Error::new(
+            ErrorKind::InvalidInput,
+            format!("expected exactly one folder, got {}. Usage: cargo run -- <folder>/", args.len() - 1),
+        ));
+    }
 
     match args.get(1) {
         Some(folder) => {
             let exe_path = env::current_dir()?;
             let full_path = exe_path.join(folder);
-            println!("The current exec path is {:#?}", full_path);
-            Ok(full_path.display().to_string()) //Converting Pathbuf to String 
+            let metadata = fs::metadata(&full_path)
+            .map_err(|e| io::Error::new(e.kind(), format!("cannot access {:?}: {}", full_path, e)))?;
+            if !metadata.is_dir() {
+                Err(io::Error::new(
+                    ErrorKind::InvalidInput,
+                    format!("{:?} is not a directory", full_path),
+                ))
+            }
+            else {Ok(full_path.display().to_string())}
+
+            
         }
         None => Err(std::io::Error::new(
             std::io::ErrorKind::InvalidInput,
-            "Usage: cargo run -- <folder>",
+            "Usage: cargo run -- <folder>/",
         )),
     }
 }
@@ -150,19 +163,19 @@ pub fn parse_string_content(
         }
         return Ok(records);
     } else if occurrences_begin.len() > occurrences_end.len() {
-        println!("The begin vector contains more ocurrences"); //We need to check if the extra BEGIN is at the begginign or at the end
+        //println!("The begin vector contains more ocurrences"); //We need to check if the extra BEGIN is at the begginign or at the end
         //return Err("The begin vector contains more ocurrences".to_string());
-        return Err(io::Error::new(
+        Err(io::Error::new(
             ErrorKind::InvalidData,
-            format!("The begin vector contains more ocurrences"),
-        ));
+            "The begin vector contains more ocurrences",
+        ))
     } else {
         println!("The end vector contains more ocurrences"); //We need to check if the extra END is at the begginign or at the end
         //return Err("The end vector contains more ocurrences".to_string());
-        return Err(io::Error::new(
+        Err(io::Error::new(
             ErrorKind::InvalidData,
-            format!("The end vector contains more ocurrences"),
-        ));
+            "The end vector contains more ocurrences",
+        ))
     }
 }
 
